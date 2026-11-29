@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Album kỉ niệm</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=Playfair+Display:wght@700&family=Be+Vietnam+Pro:wght@300;400&display=swap">
+<style>
+:root{--bg:#f1e4cc;--paper:#f7eddb;--red:#8b1a1a;--gold:#a9822b;--ink:#4a2a22}
+@media (prefers-color-scheme:dark){:root{--bg:#2a0d0d;--paper:#3a1414;--red:#e07b6e;--gold:#d4a94c;--ink:#f1e0c6}}
+*{box-sizing:border-box}
+body{margin:0;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:var(--bg);color:var(--ink);font:300 1rem/1.7 'Be Vietnam Pro',system-ui,sans-serif;background-image:radial-gradient(rgba(139,26,26,.07) 1px,transparent 1px);background-size:14px 14px}
+header{text-align:center;padding:44px 20px 18px}
+h1{margin:0;font:700 clamp(1.8rem,7vw,2.7rem)/1.2 'Playfair Display',serif;color:var(--red)}
+.sub{font:italic 1.3rem 'Cormorant Garamond',serif;color:var(--gold)}
+.back{display:inline-block;margin-top:8px;color:var(--red);font-size:.85rem}
+main{max-width:1000px;margin:0 auto;padding:10px 14px 40px}
+.grid{column-count:2;column-gap:12px}
+@media(min-width:640px){.grid{column-count:3}}
+.ph{display:block;width:100%;margin:0 0 12px;padding:6px;border:1px solid var(--gold);background:#fffaf0;box-shadow:0 3px 10px rgba(74,42,34,.22);cursor:zoom-in;break-inside:avoid}
+.ph img{display:block;width:100%;height:auto;min-height:80px;filter:sepia(.25)}
+.empty{text-align:center;opacity:.75}
+#lb{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(30,8,8,.94)}
+#lb.on{display:flex}
+#lb img{max-width:94vw;max-height:88vh;border:6px solid #fffaf0}
+#lb button{position:absolute;background:none;border:0;color:#f1e0c6;font-size:2.4rem;cursor:pointer;padding:14px}
+#lb .x{top:8px;right:8px}#lb .p{left:4px}#lb .n{right:4px}
+#cnt{position:absolute;bottom:14px;color:#f1e0c6;font-size:.8rem;letter-spacing:.15em}
+</style>
+</head>
+<body>
+<header><div class="sub">Album kỉ niệm</div><h1>Khoảnh khắc của chúng mình</h1><a class="back" href="/">Quay lại thiệp cưới</a></header>
+<main><div class="grid" id="grid"></div><p class="empty" id="empty" hidden>Album chưa có ảnh nào.</p></main>
+<div id="lb" role="dialog" aria-label="Xem ảnh"><button class="x" aria-label="Đóng">×</button><button class="p" aria-label="Ảnh trước">‹</button><img alt=""><button class="n" aria-label="Ảnh sau">›</button><span id="cnt"></span></div>
+<script>
+const $=s=>document.querySelector(s); let ids=[],cur=0;
+fetch('/api/photo?list=album').then(r=>r.ok?r.json():[]).then(l=>{ids=Array.isArray(l)?l:[];
+  if(!ids.length){$('#empty').hidden=false;return}
+  ids.forEach((id,i)=>{const b=document.createElement('button');b.className='ph';b.setAttribute('aria-label','Xem ảnh '+(i+1));
+    b.innerHTML='<img loading="lazy" alt="" src="/api/photo?id='+id+'&v=thumb">';b.onclick=()=>show(i);$('#grid').appendChild(b)})
+}).catch(()=>{$('#empty').textContent='Chưa tải được ảnh, bạn thử tải lại trang nhé.';$('#empty').hidden=false});
+function show(i){cur=(i+ids.length)%ids.length;$('#lb').classList.add('on');$('#lb img').src='/api/photo?id='+ids[cur];$('#cnt').textContent=(cur+1)+' / '+ids.length}
+const close=()=>$('#lb').classList.remove('on');
+$('#lb .x').onclick=close;$('#lb .p').onclick=()=>show(cur-1);$('#lb .n').onclick=()=>show(cur+1);
+$('#lb').onclick=e=>{if(e.target.id==='lb')close()};
+addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+let x0=null;$('#lb').addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+$('#lb').addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1))});
+</script>
+</body>
+</html>

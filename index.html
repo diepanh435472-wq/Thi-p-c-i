@@ -332,7 +332,9 @@ for(let i=0;i<n;i++){const f=document.createElement('div');f.className='frame';
   f.innerHTML=c.photos[i]?'<img alt="Ảnh cưới">':'<div class="ph">Ảnh sẽ được cập nhật</div>';
   if(c.photos[i]) f.firstChild.src=c.photos[i]; $('photos').appendChild(f)}
 
-if(c.albumUrl) $('moreBtn').href=c.albumUrl; else $('moreBtn').classList.add('off');
+if(c.albumUrl){$('moreBtn').href=c.albumUrl}
+else{$('moreBtn').href='/album';$('moreBtn').removeAttribute('target');$('moreBtn').classList.add('off');
+  fetch('/api/photo?list=album').then(r=>r.ok?r.json():[]).then(l=>{if(Array.isArray(l)&&l.length)$('moreBtn').classList.remove('off')}).catch(()=>{})}
 
 /* Hộp quà */
 const g=c.gift;
