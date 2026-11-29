@@ -1,8 +1,10 @@
 // Vercel Function: lưu và đọc thông tin thiệp trong Upstash Redis (cài từ Vercel Marketplace).
 // GET  /api/config  -> trả thông tin đã chỉnh (công khai, giống nội dung thiệp)
 // PUT  /api/config  -> lưu thông tin mới, cần header x-admin-password khớp biến ADMIN_PASSWORD
-const U = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const T = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Tìm biến kết nối Upstash Redis, kể cả khi Vercel thêm tiền tố vào tên (ví dụ STORAGE_KV_REST_API_URL)
+const findEnv = re => { const k = Object.keys(process.env).find(n => re.test(n)); return k ? process.env[k] : undefined; };
+const U = findEnv(/^(.*_)?(KV_REST_API_URL|UPSTASH_REDIS_REST_URL)$/);
+const T = findEnv(/^(.*_)?(KV_REST_API_TOKEN|UPSTASH_REDIS_REST_TOKEN)$/);
 const KEY = 'wedding-config';
 
 const redis = async (...cmd) => {
@@ -34,7 +36,7 @@ function clean(b) {
 }
 
 module.exports = async (req, res) => {
-  if (!U || !T) return res.status(503).json({ error: 'Chưa kết nối kho dữ liệu Upstash Redis cho dự án này.' });
+  if (!U || !T) return res.status(503).json({ error: 'Chưa kết nối kho dữ liệu Upstash Redis cho dự án này (chưa thấy biến kết nối, hoặc chưa Redeploy sau khi nối).' });
   try {
     if (req.method === 'GET') {
       res.setHeader('Cache-Control', 'public, s-maxage=20, stale-while-revalidate=60');

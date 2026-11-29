@@ -341,34 +341,33 @@ $('gbox').onclick=()=>{const o=$('gbox').classList.toggle('open');$('gift').clas
 $('copyBtn').hidden=!g.number;
 $('copyBtn').onclick=async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText(g.number);b.textContent='Đã sao chép'}catch(e){b.textContent='Hãy chép số ở trên'}setTimeout(()=>b.textContent='Sao chép số tài khoản',2500)};
 
-/* Sổ lưu bút + xác nhận tham dự (dữ liệu dùng chung qua db; không có db thì chỉ xem mẫu) */
-let db=null, live=[];
-const NOA='Chưa gửi được ở chế độ xem này. Bạn hãy mở thiệp bằng liên kết được chia sẻ và đăng nhập.';
+/* Sổ lưu bút + xác nhận tham dự: lưu qua /api/guest (Upstash Redis). Mở bằng file thường thì chỉ hiện lời chúc mẫu */
+let live=[];
+const ERR='Chưa gửi được lúc này, bạn thử lại sau nhé.';
 const fmt=ms=>{const t=new Date(ms);return t.toLocaleTimeString('vi-VN')+' '+t.getDate()+'/'+(t.getMonth()+1)+'/'+t.getFullYear()};
 function drawWishes(){
   const items=live.map(w=>[w.name,fmt(w.ts),w.text]).concat(c.showSampleWishes?c.sampleWishes:[]);
   $('wishes').innerHTML=items.map(w=>`<div class="wish"><b>${esc(w[0])}</b><small>${esc(w[1])}</small><p>${esc(w[2])}</p></div>`).join('')||'<p class="sub">Hãy là người đầu tiên gửi lời chúc.</p>';
 }
 drawWishes();
-(async()=>{try{
-  db=window.claude?await claude.use('db'):null;
-  if(db) db.collection('wishes').orderBy('ts','desc').limit(100).onSnapshot(s=>{live=s.docs.map(x=>x.data());drawWishes()},()=>{});
-}catch(e){db=null}})();
+fetch('/api/guest?type=wishes').then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)){live=d;drawWishes()}}).catch(()=>{});
+const post=async b=>{const r=await fetch('/api/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+  const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(r.status===429||r.status===400?d.error:ERR); return d};
 $('wBtn').onclick=()=>{$('wForm').hidden=!$('wForm').hidden};
 $('wSend').onclick=async()=>{
   const name=$('wName').value.trim(), text=$('wText').value.trim(), note=$('wNote');
   if(!name||!text){note.textContent='Vui lòng nhập tên và lời chúc.';return}
-  if(!db){note.textContent=NOA;return}
-  try{await db.collection('wishes').add({name,text,ts:Date.now()});$('wText').value='';note.textContent='Cảm ơn lời chúc của bạn!'}
-  catch(e){note.textContent='Chưa gửi được lúc này, bạn thử lại sau nhé.'}
+  note.textContent='Đang gửi…';
+  try{const d=await post({type:'wish',name,text}); live.unshift(d.item||{name,text,ts:Date.now()}); drawWishes(); $('wText').value=''; note.textContent='Cảm ơn lời chúc của bạn!'}
+  catch(e){note.textContent=e.message||ERR}
 };
 $('rsvpBtn').onclick=()=>{$('rsvpForm').hidden=!$('rsvpForm').hidden};
 $('rSend').onclick=async()=>{
   const name=$('rName').value.trim(), note=$('rNote');
   if(!name){note.textContent='Vui lòng nhập họ tên.';return}
-  if(!db){note.textContent=NOA;return}
-  try{await db.collection('rsvp').add({name,attend:$('rAtt').value,guests:$('rNum').value,ts:Date.now()});note.textContent='Đã nhận xác nhận của bạn, xin cảm ơn!'}
-  catch(e){note.textContent='Chưa gửi được lúc này, bạn thử lại sau nhé.'}
+  note.textContent='Đang gửi…';
+  try{await post({type:'rsvp',name,attend:$('rAtt').value,guests:$('rNum').value}); note.textContent='Đã nhận xác nhận của bạn, xin cảm ơn!'}
+  catch(e){note.textContent=e.message||ERR}
 };
 
 /* Phong thư: kéo lên (hoặc cuộn / chạm / phím) để mở */

@@ -25,6 +25,7 @@ input[type=text],input[type=datetime-local],textarea{width:100%;margin-top:4px;p
 .bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--red)}
 .bar input{flex:1 1 180px;padding:10px;border:1px solid var(--gold);background:transparent;color:inherit;font:inherit}
 #msg{flex:1 1 100%;font-size:.9rem;color:var(--red)}
+.it{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--gold);font-size:.92rem}.it small{opacity:.7;margin-left:6px}.sum{margin:10px 0;font-weight:600}
 .warn{padding:10px;border:1px dashed var(--red);font-size:.9rem}
 </style>
 </head>
@@ -35,6 +36,8 @@ input[type=text],input[type=datetime-local],textarea{width:100%;margin-top:4px;p
   <div id="warn" class="warn" hidden></div>
   <div id="form"></div>
   <section><h2>Lịch trình ngày cưới</h2><div id="sched"></div><button class="btn" id="addRow" type="button">+ Thêm mục</button></section>
+  <section><h2>Lời chúc đã nhận</h2><button class="btn" id="loadW" type="button">Tải danh sách</button><div id="wl"></div></section>
+  <section><h2>Xác nhận tham dự</h2><p>Cần nhập mật khẩu quản trị ở thanh dưới cùng trước khi tải.</p><button class="btn" id="loadR" type="button">Tải danh sách</button><div id="rl"></div></section>
 </main>
 <div class="bar">
   <input id="pw" type="password" placeholder="Mật khẩu quản trị" autocomplete="current-password">
@@ -99,6 +102,22 @@ $('#save').onclick=async()=>{const m=$('#msg');
   const d=await r.json().catch(()=>({}));
   m.textContent=r.ok?'Đã lưu. Thiệp sẽ cập nhật sau khoảng nửa phút.':(d.error||'Không lưu được.')}
  catch(e){m.textContent='Không kết nối được máy chủ.'}};
+const tm=ms=>new Date(ms).toLocaleString('vi-VN');
+async function del(type,id,el){ if(!confirm('Xóa mục này?'))return;
+ const r=await fetch('/api/guest?type='+type+'&id='+encodeURIComponent(id),{method:'DELETE',headers:{'x-admin-password':$('#pw').value}});
+ if(r.ok) el.remove(); else {const e=await r.json().catch(()=>({}));$('#msg').textContent=e.error||'Không xóa được (đã nhập mật khẩu chưa?).'}}
+function show(box,items,type,fn,head=''){ box.innerHTML=head; if(!items.length){box.insertAdjacentHTML('beforeend','<p>Chưa có mục nào.</p>');return}
+ items.forEach(it=>{const d=document.createElement('div');d.className='it';d.innerHTML='<div>'+fn(it)+'</div>';
+  const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Xóa';b.onclick=()=>del(type,it.id,d);d.appendChild(b);box.appendChild(d)})}
+$('#loadW').onclick=async()=>{const r=await fetch('/api/guest?type=wishes&t='+Date.now(),{cache:'no-store'});const d=await r.json().catch(()=>[]);
+ if(!r.ok){$('#wl').textContent='Chưa tải được danh sách.';return}
+ show($('#wl'),d,'wishes',w=>'<b>'+esc(w.name)+'</b><small>'+tm(w.ts)+'</small><br>'+esc(w.text))};
+$('#loadR').onclick=async()=>{ if(!$('#pw').value){$('#msg').textContent='Hãy nhập mật khẩu quản trị.';return}
+ const r=await fetch('/api/guest?type=rsvp',{cache:'no-store',headers:{'x-admin-password':$('#pw').value}});const d=await r.json().catch(()=>[]);
+ if(!r.ok){$('#rl').textContent=(d&&d.error)||'Chưa tải được danh sách.';return}
+ const yes=d.filter(x=>x.attend==='yes'),people=yes.reduce((s,x)=>s+(parseInt(x.guests)||1),0);
+ show($('#rl'),d,'rsvp',x=>'<b>'+esc(x.name)+'</b><small>'+tm(x.ts)+'</small><br>'+(x.attend==='yes'?'Sẽ tham dự, '+esc(x.guests||'1 người'):'Không thể đến'),
+  '<p class="sum">Tham dự: '+yes.length+' lượt đăng ký (khoảng '+people+' người). Không đến: '+(d.length-yes.length)+'.</p>')};
 load();
 </script>
 </body>
