@@ -15,6 +15,9 @@ const redis = async (...cmd) => {
 };
 const str = (v, n = 300) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 const https = v => { v = str(v, 1500); return /^https:\/\//i.test(v) ? v : ''; };
+const img = v => { v = str(v, 1500); return /^\/api\/photo\?id=[a-z0-9]{6,30}$/.test(v) || /^https:\/\//i.test(v) ? v : ''; };
+const albumLink = v => { v = str(v, 1500); return v === '/album' ? v : https(v); };
+const photoIds = c => [c && c.groomPhoto, c && c.bridePhoto, ...((c && c.photos) || [])].map(u => (String(u || '').match(/[?&]id=([a-z0-9]{6,30})$/) || [])[1]).filter(Boolean);
 const gmap = v => { v = https(v); return /^https:\/\/(www\.)?google\.com\/maps/i.test(v) ? v : ''; };
 const fam = o => ({ father: str(o && o.father), mother: str(o && o.mother), address: str(o && o.address), oldAddress: str(o && o.oldAddress) });
 
@@ -29,8 +32,8 @@ function clean(b) {
     mapQuery: str(b.mapQuery, 200), mapEmbed: gmap(b.mapEmbed), mapUrl: https(b.mapUrl), embedMap: b.embedMap !== false,
     schedule: (Array.isArray(b.schedule) ? b.schedule : []).slice(0, 30).map(s => [str(s && s[0], 10), str(s && s[1], 120)]).filter(s => s[1]),
     gift: { bank: str(g.bank, 60), number: str(g.number, 40), holder: str(g.holder, 80) },
-    albumUrl: https(b.albumUrl), groomPhoto: https(b.groomPhoto), bridePhoto: https(b.bridePhoto),
-    photos: (Array.isArray(b.photos) ? b.photos : []).slice(0, 3).map(https).filter(Boolean),
+    albumUrl: albumLink(b.albumUrl), groomPhoto: img(b.groomPhoto), bridePhoto: img(b.bridePhoto),
+    photos: (Array.isArray(b.photos) ? b.photos : []).slice(0, 3).map(img).filter(Boolean),
     petals: b.petals !== false
   };
 }
@@ -56,7 +59,13 @@ module.exports = async (req, res) => {
     await redis('DEL', fk);
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
     if (!body || typeof body !== 'object' || Array.isArray(body)) return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
-    await redis('SET', KEY, JSON.stringify(clean(body)));
+    const next = clean(body);
+    let prev = null;
+    try { const raw = await redis('GET', KEY); prev = raw ? JSON.parse(raw) : null; } catch (e) {}
+    await redis('SET', KEY, JSON.stringify(next));
+    // Dọn các ảnh đơn không còn được thiệp dùng (ảnh trong album không bị ảnh hưởng)
+    const keep = new Set(photoIds(next));
+    for (const id of photoIds(prev)) if (!keep.has(id)) { await redis('DEL', 'photo:' + id); await redis('DEL', 'thumb:' + id); }
     return res.status(200).json({ ok: true });
   } catch (e) {
     return res.status(500).json({ error: 'Lỗi máy chủ, bạn thử lại sau.' });

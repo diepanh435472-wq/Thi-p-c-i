@@ -1,7 +1,9 @@
 {
   "rewrites": [
     { "source": "/dashboard", "destination": "/dashboard.html" },
-    { "source": "/dashboard/", "destination": "/dashboard.html" }
+    { "source": "/dashboard/", "destination": "/dashboard.html" },
+    { "source": "/album", "destination": "/album.html" },
+    { "source": "/album/", "destination": "/album.html" }
   ],
   "headers": [
     { "source": "/dashboard.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },

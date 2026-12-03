@@ -354,13 +354,13 @@ function drawWishes(){
 drawWishes();
 fetch('/api/guest?type=wishes').then(r=>r.ok?r.json():[]).then(d=>{if(Array.isArray(d)){live=d;drawWishes()}}).catch(()=>{});
 const post=async b=>{const r=await fetch('/api/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-  const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(r.status===429||r.status===400?d.error:ERR); return d};
+  const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error([400,403,409,429].includes(r.status)?d.error:ERR); return d};
 $('wBtn').onclick=()=>{$('wForm').hidden=!$('wForm').hidden};
 $('wSend').onclick=async()=>{
   const name=$('wName').value.trim(), text=$('wText').value.trim(), note=$('wNote');
   if(!name||!text){note.textContent='Vui lòng nhập tên và lời chúc.';return}
   note.textContent='Đang gửi…';
-  try{const d=await post({type:'wish',name,text}); live.unshift(d.item||{name,text,ts:Date.now()}); drawWishes(); $('wText').value=''; note.textContent='Cảm ơn lời chúc của bạn!'}
+  try{await post({type:'wish',name,text}); $('wText').value=''; note.textContent='Cảm ơn bạn! Lời chúc đã được gửi và sẽ hiện trong sổ lưu bút sau khi cô dâu chú rể duyệt.'}
   catch(e){note.textContent=e.message||ERR}
 };
 $('rsvpBtn').onclick=()=>{$('rsvpForm').hidden=!$('rsvpForm').hidden};
