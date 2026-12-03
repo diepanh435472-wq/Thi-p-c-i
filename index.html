@@ -61,18 +61,6 @@ p{margin:.35em 0}
 .fm{max-width:420px;margin:14px auto 0;display:grid;gap:8px;text-align:left}
 .fm input,.fm textarea,.fm select{width:100%;padding:10px;border:1px solid var(--gold);background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem}
 .note{font-size:.8rem;min-height:1.2em;color:var(--red)}
-.gbox{margin:6px auto 0;display:block;width:190px;padding:0;border:0;background:none;cursor:pointer;color:var(--ink);font:inherit}
-.gbox .g{position:relative;height:118px;margin-top:22px;background:var(--red);border:2px solid var(--gold)}
-.gbox .g:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:var(--gold)}
-.gbox .lid{position:absolute;left:-8px;right:-8px;top:-24px;height:28px;background:var(--red2);border:2px solid var(--gold);transform-origin:left bottom;transition:transform .6s}
-.gbox .lid:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:var(--gold)}
-.gbox.open .lid{transform:rotate(-28deg) translateY(-6px)}
-.gbox .st{display:block;margin-top:8px;color:var(--gold);letter-spacing:.35em;animation:tw 2s infinite}
-@keyframes tw{50%{opacity:.35}}
-.gift{display:none;margin:16px auto 0;padding:16px 22px;border:1px solid var(--gold);background:var(--bg);max-width:340px}
-.gift.show{display:block}
-.gift b{display:block;font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--red);letter-spacing:.06em}
-.qr{width:120px;height:120px;margin:10px auto;border:1px dashed var(--gold);display:flex;align-items:center;justify-content:center;font-size:.75rem;opacity:.7}
 #env{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);background:#5c0f0f radial-gradient(rgba(247,237,219,.09) 1px,transparent 1px) 0 0/14px 14px;touch-action:none;user-select:none;transition:opacity .9s,filter .9s}
 #env.done{opacity:0;filter:blur(10px);pointer-events:none}
 .ev{position:relative;width:min(86vw,340px);aspect-ratio:3/2;perspective:900px;transition:transform .2s,filter .9s}
@@ -129,14 +117,26 @@ body.opened #couple .duo>div:nth-child(2){animation:rise 1s .65s both}
 @keyframes pin{50%{transform:translateY(-7px)}}
 .btn{transition:background .3s,color .3s,transform .2s}
 .btn:active{transform:scale(.96)}
-.gbox:not(.open) .g{animation:wig 3.2s ease-in-out infinite}
-@keyframes wig{0%,80%,100%{transform:none}84%{transform:rotate(-3deg)}88%{transform:rotate(3deg)}92%{transform:rotate(-2deg)}96%{transform:rotate(2deg)}}
 .wish{animation:wsl .5s backwards}
 @keyframes wsl{from{opacity:0;transform:translateX(-14px)}}
 #petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 #petals i{position:absolute;top:-24px;width:var(--s);height:calc(var(--s)*1.4);background:radial-gradient(circle at 30% 30%,#e8564f,#8b1a1a);border-radius:70% 0 70% 0;opacity:.55;animation:fall var(--d) linear var(--w) infinite}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1!important;transform:none!important}body.pre #couple .cap,body.pre #couple .duo>div{opacity:1}#petals{display:none}}
+.qrs{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.qrc{flex:1 1 240px;max-width:290px;padding:14px;border:1px solid var(--gold);background:var(--bg)}
+.qimg{aspect-ratio:1;margin:10px auto;max-width:220px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--gold);background:#fffaf0;color:#8b6b4a;font-size:.8rem;padding:8px;text-align:center}
+.qimg img{width:100%;height:100%;object-fit:contain}
+.gstat{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:10px 0;font-size:.9rem}
+.gboard{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:12px auto}
+.gc{aspect-ratio:3/4;perspective:600px;border:0;background:none;padding:0;cursor:pointer}
+.gc .in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.gc.on .in,.gc.ok .in{transform:rotateY(180deg)}
+.gc .bk,.gc .fr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;border:1px solid var(--gold)}
+.gc .bk{background:repeating-linear-gradient(45deg,#8b1a1a 0 6px,#6a1010 6px 12px);color:var(--gold);font-size:1.3rem}
+.gc .bk:after{content:"♥"}
+.gc .fr{background:#fffaf0;transform:rotateY(180deg);font-size:1.9rem}
+.gc.ok .fr{box-shadow:inset 0 0 0 3px var(--gold)}
 .rv{opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
 .rv.in{opacity:1;transform:none}
 [hidden]{display:none!important}
@@ -219,9 +219,18 @@ footer{padding:24px;text-align:center}
 
 
 <section id="giftSec" class="rv">
-  <h2>Hộp quà mừng</h2>
-  <button class="gbox" id="gbox" type="button" aria-expanded="false"><div class="g"><div class="lid"></div></div><span class="st">✦✦✦✦</span><span class="sub">Nhấn để mở</span></button>
-  <div class="gift" id="gift"><span class="sub" id="gBank"></span><b id="gNum"></b><span id="gHolder"></span><div class="qr">Mã QR</div><button class="btn" id="copyBtn" type="button">Sao chép số tài khoản</button></div>
+  <h2>Mừng cưới</h2>
+  <p>Nếu chưa thể đến dự, bạn có thể gửi lời chúc mừng đến cô dâu chú rể bằng cách quét mã QR bên dưới.</p>
+  <div class="qrs" id="qrs"></div>
+</section>
+
+<section id="gameSec" class="rv">
+  <h2>Trò chơi lật hình</h2>
+  <p class="sub">Tìm các cặp hình giống nhau. Hoàn thành với ít lượt nhất nhé!</p>
+  <div class="gstat"><span>Lượt: <b id="gMoves">0</b></span><span>Thời gian: <b id="gTime">0</b> giây</span><span>Kỷ lục: <b id="gBest">—</b></span></div>
+  <div class="gboard" id="gBoard"></div>
+  <p class="sub" id="gMsg" style="min-height:1.4em"></p>
+  <button class="btn" id="gReset" type="button">Chơi lại</button>
 </section>
 
 <section id="thanks" class="rv">
@@ -253,7 +262,10 @@ const weddingConfig = {
   photos: [],          // tối đa 3 ảnh
   schedule: [],        // lịch trình trong ngày, ví dụ: ["14:00","Lễ gia tiên"], ["18:30","Nghi thức thành hôn"]
   petals: true,        // false = tắt cánh hoa rơi
-  gift: { bank: "", number: "", holder: "" }
+  qr: {                     // mã QR chuyển khoản; img là đường dẫn ảnh (đặt file ảnh cạnh index.html)
+    groom: { img: "qr-nhatrai.png", holder: "", bank: "", number: "" },   // nhà trai
+    bride: { img: "qr-nhagai.png",  holder: "", bank: "", number: "" }    // nhà gái
+  }
 };
 /* ======================================================================================= */
 /* Lấy thông tin đã chỉnh trong trang quản lý (nếu có); lỗi thì dùng cấu hình ở trên */
@@ -313,12 +325,18 @@ for(let i=0;i<n;i++){const f=document.createElement('div');f.className='frame';
 
 $('moreBtn').hidden=!c.albumUrl; if(c.albumUrl) $('moreBtn').href=c.albumUrl;
 
-/* Hộp quà */
-const g=c.gift;
-$('gBank').textContent=g.bank||'Thông tin sẽ được cập nhật'; $('gNum').textContent=g.number; $('gHolder').textContent=g.holder;
-$('gbox').onclick=()=>{const o=$('gbox').classList.toggle('open');$('gift').classList.toggle('show',o);$('gbox').setAttribute('aria-expanded',o)};
-$('copyBtn').hidden=!g.number;
-$('copyBtn').onclick=async()=>{const b=$('copyBtn');try{await navigator.clipboard.writeText(g.number);b.textContent='Đã sao chép'}catch(e){b.textContent='Hãy chép số ở trên'}setTimeout(()=>b.textContent='Sao chép số tài khoản',2500)};
+/* Mừng cưới: mã QR hai bên (đặt file ảnh qr-nhatrai.png, qr-nhagai.png cạnh index.html hoặc sửa đường dẫn trong cấu hình) */
+try{ [['groom','Nhà trai'],['bride','Nhà gái']].forEach(([k,t])=>{
+  const q=(c.qr||{})[k]||{}, d=document.createElement('div'); d.className='qrc';
+  const h=document.createElement('h3'); h.textContent='Mừng cưới '+t; d.appendChild(h);
+  const im=document.createElement('div'); im.className='qimg'; const none=()=>{im.innerHTML='<span>Mã QR sẽ được cập nhật</span>'};
+  if(q.img){const i=document.createElement('img'); i.alt='Mã QR chuyển khoản '+t; i.onerror=none; i.src=q.img; im.appendChild(i)} else none();
+  d.appendChild(im);
+  const info=[q.holder,q.bank,q.number].filter(Boolean).join(' · ');
+  if(info){const p=document.createElement('p'); p.className='sub'; p.textContent=info; d.appendChild(p)}
+  if(q.number){const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Sao chép số tài khoản';
+    b.onclick=async()=>{try{await navigator.clipboard.writeText(q.number);b.textContent='Đã sao chép'}catch(e){b.textContent='Hãy chép số ở trên'}setTimeout(()=>b.textContent='Sao chép số tài khoản',2500)}; d.appendChild(b)}
+  $('qrs').appendChild(d)})}catch(e){}
 
 /* Phong thư: kéo lên (hoặc cuộn / chạm / phím) để mở */
 (function(){
@@ -344,6 +362,30 @@ function petals(){ if(c.petals===false||matchMedia('(prefers-reduced-motion:redu
   for(let i=0;i<16;i++){const p=document.createElement('i');
     p.style.cssText='left:'+(Math.random()*100)+'%;--s:'+(8+Math.random()*10)+'px;--d:'+(9+Math.random()*9)+'s;--w:'+(Math.random()*8)+'s;--x:'+(-60+Math.random()*120)+'px';w.appendChild(p)}
   document.body.appendChild(w)}
+
+/* Minigame lật hình tìm cặp */
+try{(function(){
+ const ICONS=['💍','💐','🥂','🎂','💌','🕊️'],KEY='memoBest',board=$('gBoard');
+ let first=null,lock=false,moves=0,matched=0,t0=0,timer=null;
+ const best=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
+ const showBest=()=>{$('gBest').textContent=best()?best()+' lượt':'—'};
+ const stop=()=>{clearInterval(timer);timer=null};
+ function reset(){stop();first=null;lock=false;moves=0;matched=0;$('gMoves').textContent=0;$('gTime').textContent=0;$('gMsg').textContent='';showBest();
+  const d=[...ICONS,...ICONS];for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  board.innerHTML='';
+  d.forEach(ic=>{const b=document.createElement('button');b.type='button';b.className='gc';b.dataset.v=ic;b.setAttribute('aria-label','Thẻ bài úp');
+   b.innerHTML='<span class="in"><span class="bk"></span><span class="fr">'+ic+'</span></span>';b.onclick=()=>flip(b);board.appendChild(b)})}
+ function flip(b){ if(lock||b.classList.contains('on')||b.classList.contains('ok'))return;
+  if(!timer){t0=Date.now();timer=setInterval(()=>{$('gTime').textContent=Math.floor((Date.now()-t0)/1000)},500)}
+  b.classList.add('on'); if(!first){first=b;return}
+  moves++;$('gMoves').textContent=moves;
+  if(first.dataset.v===b.dataset.v){first.classList.replace('on','ok');b.classList.replace('on','ok');first=null;matched++;
+   if(matched===ICONS.length){stop();const s=Math.floor((Date.now()-t0)/1000),bb=best(),rec=!bb||moves<bb;$('gTime').textContent=s;
+    $('gMsg').textContent='Chúc mừng! Bạn hoàn thành sau '+moves+' lượt, '+s+' giây'+(rec?'. Kỷ lục mới!':'.');
+    if(rec){try{localStorage.setItem(KEY,moves)}catch(e){}showBest()}}}
+  else{lock=true;const a=first;first=null;setTimeout(()=>{a.classList.remove('on');b.classList.remove('on');lock=false},800)}}
+ $('gReset').onclick=reset;reset();
+})()}catch(e){}
 
 /* Hiệu ứng hiện dần */
 const els=document.querySelectorAll('.rv');
