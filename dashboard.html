@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lịch trình ngày cưới</title>
+<style>
+:root{--bg:#f1e4cc;--card:#f7eddb;--red:#8b1a1a;--gold:#a9822b;--ink:#4a2a22}
+@media (prefers-color-scheme:dark){:root{--bg:#2a0d0d;--card:#3a1414;--red:#e07b6e;--gold:#d4a94c;--ink:#f1e0c6}}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 14px 40px;background:var(--bg);color:var(--ink);font:400 1rem/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto}
+h1{margin:0 0 4px;color:var(--red);font:700 1.6rem Georgia,serif}
+.card{margin-top:16px;padding:16px;background:var(--card);border:1px solid var(--gold)}
+.r{display:flex;gap:6px;margin-bottom:8px}
+.r input{padding:10px;border:1px solid var(--gold);background:transparent;color:inherit;font:inherit;min-width:0}
+.t{flex:0 0 84px}.n{flex:1}
+.btn{padding:9px 14px;border:1px solid var(--red);background:none;color:var(--red);font:inherit;cursor:pointer}
+.btn:hover{background:var(--red);color:var(--card)}.fill{background:var(--red);color:var(--card)}
+.r .btn{padding:6px 10px}
+.pw{width:100%;margin-top:12px;padding:10px;border:1px solid var(--gold);background:transparent;color:inherit;font:inherit}
+#msg{margin-top:10px;min-height:1.4em;color:var(--red)}
+.sub{opacity:.85;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Lịch trình ngày cưới</h1>
+  <p class="sub">Sửa lịch trình rồi nhập mật khẩu và bấm <b>Lưu</b>. Thiệp cập nhật sau khoảng nửa phút. <a href="/" target="_blank" rel="noopener">Xem thiệp</a></p>
+  <div class="card">
+    <div id="rows"></div>
+    <button class="btn" id="add" type="button">+ Thêm mục</button>
+    <input class="pw" id="pw" type="password" placeholder="Mật khẩu quản trị" autocomplete="current-password">
+    <p><button class="btn fill" id="save" type="button">Lưu</button></p>
+    <div id="msg" role="status"></div>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let dirty=false;
+function row(t='',n=''){const r=document.createElement('div');r.className='r';
+ r.innerHTML=`<input class="t" type="text" placeholder="14:00" maxlength="10" value="${esc(t)}"><input class="n" type="text" placeholder="Nội dung, ví dụ: Đón dâu" maxlength="120" value="${esc(n)}"><button class="btn" type="button" title="Lên">↑</button><button class="btn" type="button" title="Xuống">↓</button><button class="btn" type="button" title="Xóa">✕</button>`;
+ const b=r.querySelectorAll('button');
+ b[0].onclick=()=>{r.previousElementSibling&&r.parentNode.insertBefore(r,r.previousElementSibling);dirty=true};
+ b[1].onclick=()=>{r.nextElementSibling&&r.parentNode.insertBefore(r.nextElementSibling,r);dirty=true};
+ b[2].onclick=()=>{r.remove();dirty=true};
+ $('#rows').appendChild(r)}
+fetch('/api/schedule?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(l=>{(l||[]).forEach(s=>row(s[0],s[1]));if(!l.length)row()})
+ .catch(()=>{$('#msg').textContent='Chưa đọc được lịch trình đã lưu (kiểm tra đã nối Upstash Redis chưa).';row()});
+$('#add').onclick=()=>{row();dirty=true};
+document.addEventListener('input',()=>dirty=true);
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+$('#save').onclick=async()=>{const m=$('#msg');
+ if(!$('#pw').value){m.textContent='Hãy nhập mật khẩu quản trị.';return}
+ const list=[...document.querySelectorAll('#rows .r')].map(r=>[r.querySelector('.t').value.trim(),r.querySelector('.n').value.trim()]).filter(s=>s[1]);
+ m.textContent='Đang lưu…';
+ try{const r=await fetch('/api/schedule',{method:'PUT',headers:{'Content-Type':'application/json','x-admin-password':$('#pw').value},body:JSON.stringify(list)});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok){dirty=false;m.textContent='Đã lưu. Thiệp sẽ cập nhật sau khoảng nửa phút.'}else m.textContent=d.error||'Không lưu được.'}
+ catch(e){m.textContent='Không kết nối được máy chủ.'}};
+</script>
+</body>
+</html>
