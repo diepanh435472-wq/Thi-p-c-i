@@ -38,6 +38,11 @@ input[type=text],input[type=datetime-local],textarea{width:100%;margin-top:4px;p
 .bar input{flex:1 1 180px;padding:10px;border:1px solid var(--gold);background:transparent;color:inherit;font:inherit}
 #msg{flex:1 1 100%;font-size:.9rem;color:var(--red)}
 .warn{margin-bottom:14px;padding:10px;border:1px dashed var(--red);font-size:.9rem}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.stabs button{padding:9px 14px;border:1px solid var(--gold);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.stabs button.on{background:var(--red);color:var(--card);border-color:var(--red)}
+.stabs .ref{margin-left:auto;border-style:dashed}.note{opacity:.85}.big2{font:700 1.2rem Georgia,serif;color:var(--red);margin-bottom:10px}
+.tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--gold);font-size:.75rem}
 select{padding:8px;border:1px solid var(--gold);background:var(--card);color:inherit;font:inherit;margin:0 6px}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .slot{border:1px solid var(--gold);padding:8px;text-align:center}
@@ -71,12 +76,7 @@ select{padding:8px;border:1px solid var(--gold);background:var(--card);color:inh
       <div class="card"><h2>Album ("Xem thêm")</h2><p class="sub">Ảnh tải vào album hiện ngay ở trang /album, không cần bấm Lưu. Tối đa 200 ảnh.</p>
         <div class="drop" id="adrop">Kéo ảnh vào đây hoặc bấm để chọn nhiều ảnh<input id="afile" type="file" accept="image/*" multiple hidden></div><div class="prog" id="aprog"></div><div class="agrid" id="agrid"></div></div></section>
     <section class="panel" id="p-khach" hidden><h1>Khách mời</h1>
-      <div class="card"><h2>Lời chúc chờ duyệt</h2><p class="sub">Lời chúc mới chỉ hiện trên thiệp sau khi bạn chấp nhận. Từ chối sẽ xóa lời chúc và chặn IP đó viết lời chúc trong thời gian chọn bên dưới (vẫn xem thiệp bình thường).</p>
-        <label>Thời gian chặn khi từ chối<select id="blkH"><option value="1">1 giờ</option><option value="6">6 giờ</option><option value="24" selected>24 giờ</option><option value="168">7 ngày</option></select></label>
-        <p><button class="btn" id="loadP" type="button">Tải danh sách chờ duyệt</button></p><div id="pl"></div></div>
-      <div class="card"><h2>Lời chúc đang hiển thị</h2><button class="btn" id="loadW" type="button">Tải danh sách</button><div id="wl"></div></div>
-      <div class="card"><h2>IP đang bị chặn</h2><button class="btn" id="loadB" type="button">Tải danh sách</button><div id="bl"></div></div>
-      <div class="card"><h2>Xác nhận tham dự</h2><p>Cần nhập mật khẩu quản trị ở thanh dưới cùng trước khi tải.</p><button class="btn" id="loadR" type="button">Tải danh sách</button><div id="rl"></div></div></section>
+      <div class="stabs" id="stabs"></div><div class="card" id="kc"></div></section>
   </main>
 </div>
 <div class="bar">
@@ -140,28 +140,11 @@ function collect(){const out={};
 function renderOv(){const c=collect(),d=c.date?new Date(c.date):null,days=d?Math.ceil((d-Date.now())/864e5):null;
  const todo=[['Ngày giờ lễ',!!c.date,'cuoi'],['Nơi tổ chức tiệc và địa chỉ',!!(c.venue&&c.address),'dia-diem'],['Địa chỉ hai nhà',!!(c.groomFamily.address&&c.brideFamily.address),'hai-ho'],['Lịch trình ngày cưới',c.schedule.length>0,'lich-trinh'],['Ảnh chú rể và cô dâu',!!(c.groomPhoto&&c.bridePhoto),'anh'],['Album ảnh (tải lên ít nhất 1 ảnh)',false,'anh'],['Số tài khoản mừng cưới (tùy chọn)',!!c.gift.number,'mung-cuoi']];
  const ok=todo.filter(t=>t[1]).length;
- $('#ov').innerHTML=`<div class="stats"><div class="st" data-go="cuoi"><b>${days==null?'—':days>0?days:days===0?'Hôm nay':'Đã qua'}</b><span>${days>0?'ngày nữa đến lễ':'ngày cưới'}</span></div><div class="st" data-go="khach"><b id="nW">…</b><span>lời chúc</span></div><div class="st" data-go="khach"><b id="nR">—</b><span>lượt xác nhận</span></div></div>
+ $('#ov').innerHTML=`<div class="stats"><div class="st" data-go="cuoi"><b>${days==null?'—':days>0?days:days===0?'Hôm nay':'Đã qua'}</b><span>${days>0?'ngày nữa đến lễ':'ngày cưới'}</span></div><div class="st" data-go="khach"><b id="nW">…</b><span>lời chúc</span></div><div class="st" data-go="khach"><b id="nR">—</b><span>người tham dự</span></div></div>
  <div class="card"><h2>Việc cần hoàn thiện (${ok}/${todo.length})</h2>${todo.map(([l,k,g])=>`<a class="td" data-go="${g}"${l.startsWith('Album')?' id="tdAlbum"':''}><span>${k?'✓':'○'}</span>${l}</a>`).join('')}</div>`;
  fetch('/api/guest?type=wishes&t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if($('#nW'))$('#nW').textContent=Array.isArray(d)?d.length:'—'}).catch(()=>{});
  fetch('/api/photo?list=album').then(r=>r.ok?r.json():[]).then(l=>{if(Array.isArray(l)&&l.length&&$('#tdAlbum'))$('#tdAlbum span').textContent='✓'}).catch(()=>{});
- if($('#pw').value) fetch('/api/guest?type=rsvp',{cache:'no-store',headers:{'x-admin-password':$('#pw').value}}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)&&$('#nR'))$('#nR').textContent=d.length}).catch(()=>{})}
-/* Khách mời */
-const tm=ms=>new Date(ms).toLocaleString('vi-VN');
-async function del(type,i,el){ if(!confirm('Xóa mục này?'))return;
- const r=await fetch('/api/guest?type='+type+'&id='+encodeURIComponent(i),{method:'DELETE',headers:{'x-admin-password':$('#pw').value}});
- if(r.ok) el.remove(); else {const e=await r.json().catch(()=>({}));$('#msg').textContent=e.error||'Không xóa được (đã nhập mật khẩu chưa?).'}}
-function show(box,items,type,fn,head=''){ box.innerHTML=head; if(!items.length){box.insertAdjacentHTML('beforeend','<p>Chưa có mục nào.</p>');return}
- items.forEach(it=>{const d=document.createElement('div');d.className='it';d.innerHTML='<div>'+fn(it)+'</div>';
-  const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Xóa';b.onclick=()=>del(type,it.id,d);d.appendChild(b);box.appendChild(d)})}
-$('#loadW').onclick=async()=>{const r=await fetch('/api/guest?type=wishes&t='+Date.now(),{cache:'no-store'});const d=await r.json().catch(()=>[]);
- if(!r.ok){$('#wl').textContent='Chưa tải được danh sách.';return}
- show($('#wl'),d,'wishes',w=>'<b>'+esc(w.name)+'</b><small>'+tm(w.ts)+'</small><br>'+esc(w.text))};
-$('#loadR').onclick=async()=>{ if(!$('#pw').value){$('#msg').textContent='Hãy nhập mật khẩu quản trị.';return}
- const r=await fetch('/api/guest?type=rsvp',{cache:'no-store',headers:{'x-admin-password':$('#pw').value}});const d=await r.json().catch(()=>[]);
- if(!r.ok){$('#rl').textContent=(d&&d.error)||'Chưa tải được danh sách.';return}
- const yes=d.filter(x=>x.attend==='yes'),people=yes.reduce((s,x)=>s+(parseInt(x.guests)||1),0);
- show($('#rl'),d,'rsvp',x=>'<b>'+esc(x.name)+'</b><small>'+tm(x.ts)+'</small><br>'+(x.attend==='yes'?'Sẽ tham dự, '+esc(x.guests||'1 người'):'Không thể đến'),
-  '<p class="sum">Tham dự: '+yes.length+' lượt đăng ký (khoảng '+people+' người). Không đến: '+(d.length-yes.length)+'.</p>')};
+ if($('#pw').value) fetch('/api/guest?type=rsvp',{cache:'no-store',headers:{'x-admin-password':$('#pw').value}}).then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)&&$('#nR'))$('#nR').textContent=d.filter(x=>x.status==='accepted'&&x.attend==='yes').reduce((s,x)=>s+(parseInt(x.guests)||1),0)}).catch(()=>{})}
 /* Tải ảnh lên */
 const ph={groomPhoto:'',bridePhoto:'',photos:['','','']};
 const SL=[['s-couple','groomPhoto',null,'Chú rể'],['s-couple','bridePhoto',null,'Cô dâu'],['s-prev','photos',0,'Ảnh 1'],['s-prev','photos',1,'Ảnh 2'],['s-prev','photos',2,'Ảnh 3']];
@@ -192,32 +175,57 @@ async function loadAlbum(){try{const r=await fetch('/api/photo?list=album&t='+Da
 async function addAlbum(files){for(const f of files){$('#aprog').textContent='Đang tải '+f.name+'…';try{const id=await upload(f,'album');albumIds.push(id);albumItem(id)}catch(e){$('#aprog').textContent=e.message;return}}cnt()}
 $('#adrop').onclick=()=>$('#afile').click();$('#afile').onchange=e=>{addAlbum([...e.target.files]);e.target.value=''};
 $('#adrop').ondragover=e=>e.preventDefault();$('#adrop').ondrop=e=>{e.preventDefault();addAlbum([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))};
-/* Duyệt lời chúc */
-let pendN=0;
+/* Khách mời: 4 mục con, tự hiện danh sách đầy đủ */
+const G={pending:[],wishes:[],blocked:[],rsvp:[],need:false};let sub='pending',blkH='24';
+const SUBS=[['pending','Chờ duyệt'],['wishes','Đang hiển thị'],['blocked','IP bị chặn'],['rsvp','Xác nhận tham dự']];
+const tm=ms=>new Date(ms).toLocaleString('vi-VN'),ppl=x=>parseInt(x.guests)||1;
 async function adm(method,qs,body){const r=await fetch('/api/guest'+qs,{method,cache:'no-store',headers:{'Content-Type':'application/json','x-admin-password':$('#pw').value},body:body?JSON.stringify(body):undefined});
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Không thực hiện được.');return d}
-const badge=n=>{const b=$('#nav [data-go="khach"] span');if(b)b.textContent='Khách mời'+(n>0?' ('+n+')':'')};
 const err=e=>{$('#msg').textContent=e.message};
-async function loadP(){ if(!$('#pw').value){$('#msg').textContent='Hãy nhập mật khẩu quản trị.';return}
- try{const d=await adm('GET','?type=pending&t='+Date.now());pendN=d.length;badge(pendN);const box=$('#pl');box.innerHTML=d.length?'':'<p>Không có lời chúc nào chờ duyệt.</p>';
-  d.forEach(w=>{const el=document.createElement('div');el.className='it';
-   el.innerHTML='<div><b>'+esc(w.name)+'</b><small>'+tm(w.ts)+' · IP '+esc(w.tag)+'</small><br>'+esc(w.text)+'</div><div class="ab"><button class="btn fill" type="button">Chấp nhận</button><button class="btn" type="button">Từ chối</button></div>';
-   const [ok,no]=el.querySelectorAll('button');
-   ok.onclick=async()=>{try{await adm('POST','',{type:'approve',id:w.id});el.remove();badge(--pendN);$('#loadW').click()}catch(e){err(e)}};
-   no.onclick=async()=>{const h=$('#blkH');if(!confirm('Từ chối, xóa lời chúc này và chặn IP đó viết lời chúc trong '+h.selectedOptions[0].text+'?'))return;
-    try{await adm('POST','',{type:'reject',id:w.id,hours:+h.value});el.remove();badge(--pendN);loadB()}catch(e){err(e)}};
-   box.appendChild(el)})}catch(e){err(e)}}
-async function loadB(){ if(!$('#pw').value) return;
- try{const d=await adm('GET','?type=blocked&t='+Date.now());const box=$('#bl');box.innerHTML=d.length?'':'<p>Không có IP nào đang bị chặn.</p>';
-  d.forEach(x=>{const el=document.createElement('div');el.className='it';el.innerHTML='<div><b>'+esc(x.name)+'</b><small>IP '+esc(x.tag)+' · chặn đến '+tm(x.until)+'</small></div><button class="btn" type="button">Bỏ chặn</button>';
-   el.querySelector('button').onclick=async()=>{try{await adm('POST','',{type:'unblock',id:x.id});el.remove()}catch(e){err(e)}};box.appendChild(el)})}catch(e){err(e)}}
-$('#loadP').onclick=loadP;$('#loadB').onclick=()=>{if(!$('#pw').value){$('#msg').textContent='Hãy nhập mật khẩu quản trị.';return}loadB()};
+const badge=n=>{const b=$('#nav [data-go="khach"] span');if(b)b.textContent='Khách mời'+(n>0?' ('+n+')':'')};
+async function loadGuests(){const pw=!!$('#pw').value;G.need=!pw;
+ const get=async(t,admin)=>{if(admin&&!pw)return null;try{if(admin)return await adm('GET','?type='+t+'&t='+Date.now());const r=await fetch('/api/guest?type='+t+'&t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){err(e);return null}};
+ const [a,b,c,d]=await Promise.all([get('pending',1),get('wishes',0),get('blocked',1),get('rsvp',1)]);
+ if(a)G.pending=a;if(b)G.wishes=b;if(c)G.blocked=c;if(d)G.rsvp=d;renderG()}
+function renderG(){
+ $('#stabs').innerHTML=SUBS.map(([k,n])=>`<button type="button" class="${k===sub?'on':''}" data-sub="${k}">${n}${G.need&&k!=='wishes'?'':' ('+G[k].length+')'}</button>`).join('')+'<button type="button" class="ref" id="gref">↻ Làm mới</button>';
+ if(!G.need)badge(G.pending.length);
+ const box=$('#kc');box.innerHTML='';
+ if(G.need&&sub!=='wishes'){box.innerHTML='<p class="note">Nhập mật khẩu quản trị ở thanh dưới cùng rồi bấm “Làm mới” để xem mục này.</p>';return}
+ ({pending:drawP,wishes:drawW,blocked:drawB,rsvp:drawR})[sub](box)}
+function item(box,html,btns){const el=document.createElement('div');el.className='it';el.innerHTML='<div>'+html+'</div><div class="ab"></div>';
+ btns.forEach(([t,cls,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.textContent=t;
+  b.onclick=async()=>{try{await fn();await loadGuests()}catch(e){err(e)}};el.querySelector('.ab').appendChild(b)});box.appendChild(el)}
+const empty=(box,t)=>{box.insertAdjacentHTML('beforeend','<p class="note">'+t+'</p>')};
+function drawP(box){
+ box.innerHTML='<p class="note">Lời chúc mới chỉ hiện trên thiệp sau khi bạn chấp nhận. Từ chối sẽ xóa lời chúc và chặn IP đó viết lời chúc trong thời gian chọn bên dưới (vẫn xem thiệp bình thường).</p><label>Thời gian chặn khi từ chối<select id="blkH"><option value="1">1 giờ</option><option value="6">6 giờ</option><option value="24">24 giờ</option><option value="168">7 ngày</option></select></label>';
+ $('#blkH').value=blkH;$('#blkH').onchange=e=>blkH=e.target.value;
+ if(!G.pending.length)return empty(box,'Không có lời chúc nào chờ duyệt.');
+ G.pending.forEach(w=>item(box,'<b>'+esc(w.name)+'</b><small>'+tm(w.ts)+' · IP '+esc(w.tag)+'</small><br>'+esc(w.text),[
+  ['Chấp nhận','fill',async()=>{if(!confirm('Chấp nhận lời chúc của '+w.name+' để hiển thị trên thiệp?'))throw new Error('Đã hủy.');await adm('POST','',{type:'approve',id:w.id})}],
+  ['Từ chối','',async()=>{const t=$('#blkH').selectedOptions[0].text;if(!confirm('Từ chối lời chúc của '+w.name+'? Lời chúc sẽ bị xóa và IP này bị chặn viết lời chúc trong '+t+'.'))throw new Error('Đã hủy.');await adm('POST','',{type:'reject',id:w.id,hours:+blkH})}]]))}
+function drawW(box){ if(!G.wishes.length)return empty(box,'Chưa có lời chúc nào đang hiển thị.');
+ G.wishes.forEach(w=>item(box,'<b>'+esc(w.name)+'</b><small>'+tm(w.ts)+'</small><br>'+esc(w.text),[
+  ['Xóa','',async()=>{if(!confirm('Xóa lời chúc của '+w.name+' khỏi sổ lưu bút?'))throw new Error('Đã hủy.');await adm('DELETE','?type=wishes&id='+encodeURIComponent(w.id))}]]))}
+function drawB(box){ if(!G.blocked.length)return empty(box,'Không có IP nào đang bị chặn.');
+ G.blocked.forEach(x=>item(box,'<b>'+esc(x.name)+'</b><small>IP '+esc(x.tag)+' · chặn đến '+tm(x.until)+'</small>',[
+  ['Bỏ chặn','',async()=>{if(!confirm('Bỏ chặn IP của '+x.name+'? Người này sẽ viết lời chúc lại được ngay.'))throw new Error('Đã hủy.');await adm('POST','',{type:'unblock',id:x.id})}]]))}
+function drawR(box){
+ const acc=G.rsvp.filter(x=>x.status==='accepted'&&x.attend==='yes'),n=acc.reduce((s,x)=>s+ppl(x),0),wait=G.rsvp.filter(x=>x.status!=='accepted'&&x.attend==='yes').length;
+ box.innerHTML='<div class="big2">Đã chấp nhận: '+n+' người tham dự</div><p class="note">'+acc.length+' lượt đăng ký đã chấp nhận · '+wait+' lượt đang chờ chấp nhận. Chấp nhận tính thêm số người ghi trong đăng ký, loại bỏ sẽ trừ đi.</p>';
+ if(!G.rsvp.length)return empty(box,'Chưa có ai xác nhận tham dự.');
+ G.rsvp.forEach(x=>{const yes=x.attend==='yes',ok=x.status==='accepted',k=ppl(x);const btns=[];
+  if(yes&&!ok)btns.push(['Chấp nhận (+'+k+')','fill',async()=>{if(!confirm('Chấp nhận '+x.name+' và tính thêm '+k+' người tham dự?'))throw new Error('Đã hủy.');await adm('POST','',{type:'rsvp-accept',id:x.id})}]);
+  btns.push(['Loại bỏ'+(ok?' (−'+k+')':''),'',async()=>{if(!confirm('Loại bỏ '+x.name+' khỏi danh sách'+(ok?' và trừ '+k+' người tham dự':'')+'?'))throw new Error('Đã hủy.');await adm('DELETE','?type=rsvp&id='+encodeURIComponent(x.id))}]);
+  item(box,'<b>'+esc(x.name)+'</b><small>'+tm(x.ts)+'</small><span class="tag">'+(ok?'✓ Đã chấp nhận':yes?'Chờ chấp nhận':'Không thể đến')+'</span><br>'+(yes?'Sẽ tham dự, '+esc(x.guests||'1 người'):'Không thể đến'),btns)})}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sub]');if(s){sub=s.dataset.sub;renderG()}if(e.target.id==='gref')loadGuests()});
+$('#pw').addEventListener('change',()=>{if(!$('#p-khach').hidden)loadGuests()});
 /* Điều hướng danh mục */
 function go(g){ if(!CATS.some(c=>c.id===g)) g='tong-quan';
  $$('.panel').forEach(p=>p.hidden=p.id!=='p-'+g); $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===g));
  history.replaceState(null,'','#'+g); window.scrollTo(0,0);
  if(g==='tong-quan') renderOv();
- if(g==='khach'&&!$('#wl').dataset.l){$('#wl').dataset.l=1;$('#loadW').click();if($('#pw').value){loadP();loadB()}}
+ if(g==='khach')loadGuests();
  if(g==='anh'&&!$('#agrid').dataset.l){$('#agrid').dataset.l=1;loadAlbum()}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
 document.addEventListener('input',e=>{if(e.target.closest('#main')&&!e.target.closest('#wl,#rl'))dirty=true});
