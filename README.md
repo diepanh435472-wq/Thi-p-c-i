@@ -51,8 +51,12 @@ Tên khách sẽ xuất hiện trên phong thư và ở phần đầu nội dung
 ### 2.5. Đếm ngược và lịch tháng
 
 - Đồng hồ đếm ngược gồm ngày, giờ, phút và giây.
-- Lịch tháng tự dựng theo tháng/năm của ngày cưới.
-- Ngày tổ chức được đánh dấu bằng hình trái tim.
+- Lịch tháng tự dựng theo tháng/năm của ngày cưới và dùng múi giờ `Asia/Ho_Chi_Minh` để xác định ngày hiện tại.
+- Những ngày trong tháng đã qua được phủ dấu `×`; ngày hiện tại được khoanh tròn; ngày cưới được đánh dấu bằng hình trái tim.
+- Lịch tự cập nhật khi sang ngày mới, kể cả khi khách vẫn để trang mở.
+- Từ 00:00 ngày cưới theo giờ Việt Nam, đồng hồ và lịch tháng được ẩn, thay bằng thông báo **“Đang diễn ra. . .”**.
+- Từ ngày tiếp theo, khu vực này hiển thị **“Vậy là đã qua n ngày...”**. Khi số ngày đã qua đạt ít nhất 365 ngày, nội dung chuyển thành **“Vậy là đã qua n năm...”** (mỗi năm được tính theo quy ước 365 ngày).
+- Sau ngày cưới, nút thêm sự kiện vào lịch cũng được ẩn cùng phần đếm ngược để khu vực chỉ còn thông báo trạng thái.
 - Nếu ngày cưới chưa hợp lệ, khu vực ngày và đếm ngược hiển thị nội dung chờ thay vì làm hỏng trang.
 
 ### 2.6. Thêm ngày cưới vào lịch cá nhân
@@ -84,7 +88,7 @@ Thông tin đang được cấu hình trong bản này:
 
 Cả hai đều hiển thị ngày âm lịch **19 tháng 11 năm Bính Ngọ**. Bản đồ được tạo từ tọa độ/từ khóa địa điểm tương ứng; nút **Chỉ đường trên Google Maps** mở tuyến đường đến lựa chọn hiện tại. Bản đồ nhúng dùng `loading="lazy"` để hạn chế tải sớm.
 
-> **Độ chính xác bản đồ:** địa điểm Nhà trai đang dùng tọa độ đã có trong cấu hình cũ. Địa điểm Nhà gái đang tìm theo tên thôn và xã; nếu cần ghim chính xác tới cổng nhà/địa điểm tổ chức, hãy thay `mapQuery` bằng tọa độ Google Maps hoặc điền URL nhúng/URL chỉ đường đã xác nhận.
+> **Độ chính xác bản đồ:** địa điểm Nhà trai đang dùng tọa độ đã có trong cấu hình cũ. Địa điểm Nhà gái hiện dùng tọa độ Google Maps `20.85119785523258,105.84644359658338` cho bản đồ nhúng và nút chỉ đường. Địa chỉ chữ hiển thị trên thiệp vẫn giữ nguyên: **Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội**.
 
 ### 2.8. Lịch trình ngày cưới
 
@@ -306,9 +310,9 @@ const weddingConfig = {
       lunar: "Tức ngày 19 tháng 11 năm Bính Ngọ",
       venue: "Nhà gái",
       address: "Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội",
-      mapQuery: "Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội",
-      mapEmbed: "",
-      mapUrl: ""
+      mapQuery: "20.85119785523258,105.84644359658338",
+      mapUrl: "https://www.google.com/maps/dir/?api=1&destination=20.85119785523258%2C105.84644359658338",
+      mapEmbed: ""
     }
   },
   photos: [
