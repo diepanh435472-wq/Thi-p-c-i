@@ -76,6 +76,29 @@ p{margin:.35em 0}
 .map svg{display:block;width:100%;height:auto}
 .map.live{max-width:560px}
 .map iframe{display:block;width:100%;height:300px;border:0;border-radius:9px;filter:sepia(.35) saturate(.85) contrast(.95)}
+.venue-intro{max-width:460px;margin:0 auto 15px;font-size:.88rem;opacity:.82}
+.venue-switch-wrap{width:min(100%,360px);margin:0 auto 18px}
+.venue-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border:1px solid var(--gold);border-radius:999px;background:var(--bg);box-shadow:inset 0 2px 5px rgba(0,0,0,.08);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.venue-switch-indicator{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 7px);border-radius:999px;background:var(--red);box-shadow:0 3px 10px rgba(0,0,0,.16);transform:translateX(0);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.venue-switch[data-selected="bride"] .venue-switch-indicator{transform:translateX(calc(100% + 4px))}
+.venue-switch-option{position:relative;z-index:1;min-height:42px;padding:9px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:600 .76rem 'Be Vietnam Pro',sans-serif;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;transition:color .25s,transform .2s}
+.venue-switch-option[aria-pressed="true"]{color:var(--bg)}
+.venue-switch-option:active{transform:scale(.97)}
+.venue-switch-option:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.venue-swipe-hint{margin:7px 0 0;font-size:.66rem;letter-spacing:.04em;opacity:.58}
+.venue-event-card{max-width:560px;margin:0 auto;padding:20px 16px 17px;border:1px solid var(--gold);border-radius:22px;background:var(--bg);box-shadow:0 9px 24px rgba(55,28,20,.08);animation:venue-card-in .34s ease both}
+@keyframes venue-card-in{from{opacity:.55;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.venue-event-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--gold);font-size:.66rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.venue-event-kicker:before,.venue-event-kicker:after{content:"✦";font-size:.62rem;opacity:.8}
+.venue-event-title{margin:0 0 14px;font-size:1.12rem;letter-spacing:.12em}
+.venue-details{display:grid;gap:0;text-align:left;border-top:1px solid color-mix(in srgb,var(--gold) 42%,transparent)}
+.venue-detail-row{display:grid;grid-template-columns:minmax(112px,.7fr) minmax(0,1.6fr);gap:12px;padding:10px 4px;border-bottom:1px dashed color-mix(in srgb,var(--gold) 35%,transparent);align-items:start}
+.venue-detail-label{font-size:.72rem;opacity:.7}
+.venue-detail-row strong{font-size:.82rem;font-weight:500;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
+.venue-detail-row.address-row strong{color:var(--red2)}
+.venue-event-card .map{margin-top:16px}
+@media(max-width:420px){.venue-event-card{padding:17px 11px}.venue-detail-row{grid-template-columns:1fr;gap:2px;padding:9px 3px}.venue-detail-row strong{font-size:.8rem}.venue-event-title{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.venue-switch-indicator,.venue-switch-option{transition:none}.venue-event-card{animation:none}}
 .sched{list-style:none;margin:14px 0 0;padding:0;text-align:left}
 .sched li{display:flex;gap:14px;padding:11px 0;border-bottom:1px dashed var(--gold);align-items:baseline}
 .sched i{flex:0 0 24px;font-style:normal;font-family:'Playfair Display',serif;color:var(--gold)}
@@ -332,14 +355,30 @@ footer{padding:24px;text-align:center}
 </section>
 
 <section id="venue" class="rv">
-  <h2>Địa điểm tiệc cưới</h2>
-  <p>Tiệc cưới sẽ tổ chức tại</p>
-  <p class="big" id="vName"></p>
-  <p id="vAddr"></p>
-  <div class="map">
-    <svg viewBox="0 0 400 170" fill="none" stroke="currentColor" style="color:var(--gold)"><rect width="400" height="170" fill="var(--paper)" stroke="none"/><path d="M0 120C80 90 140 140 220 100S340 60 400 80M60 0v170M170 0l50 170M300 0l-40 170M0 40h400" stroke-width="1.5" opacity=".6"/><path d="M200 112c-14-22-26-34-26-48a26 26 0 0152 0c0 14-12 26-26 48z" fill="var(--red)" stroke="var(--gold)" stroke-width="2"/><circle cx="200" cy="64" r="9" fill="var(--paper)" stroke="none"/></svg>
+  <h2>Địa điểm tổ chức</h2>
+  <p class="venue-intro">Chọn địa điểm để xem thời gian, địa chỉ và bản đồ tương ứng.</p>
+  <div class="venue-switch-wrap">
+    <div class="venue-switch" id="venueSwitch" role="group" aria-label="Chọn địa điểm nhà trai hoặc nhà gái">
+      <span class="venue-switch-indicator" id="venueSwitchIndicator" aria-hidden="true"></span>
+      <button class="venue-switch-option is-active" type="button" data-venue="groom" aria-pressed="true">Nhà trai</button>
+      <button class="venue-switch-option" type="button" data-venue="bride" aria-pressed="false">Nhà gái</button>
+    </div>
+    <p class="venue-swipe-hint">Vuốt sang trái hoặc phải để chuyển địa điểm</p>
   </div>
-  <div class="btns"><a class="btn fill" id="dirBtn" href="#" target="_blank" rel="noopener">Chỉ đường</a></div>
+  <div class="venue-event-card" id="venueEventCard" aria-live="polite" aria-atomic="true">
+    <span class="venue-event-kicker" id="vEvent">TIỆC CƯỚI</span>
+    <h3 class="venue-event-title" id="vName">Nhà trai</h3>
+    <div class="venue-details">
+      <div class="venue-detail-row"><span class="venue-detail-label">Thời gian</span><strong id="vTime">Vào lúc 10 giờ 00 phút</strong></div>
+      <div class="venue-detail-row"><span class="venue-detail-label">Ngày dương lịch</span><strong id="vDate">Chủ nhật | ngày 27 tháng 12 năm 2026</strong></div>
+      <div class="venue-detail-row"><span class="venue-detail-label">Ngày âm lịch</span><strong id="vLunar">Tức ngày 19 tháng 11 năm Bính Ngọ</strong></div>
+      <div class="venue-detail-row address-row"><span class="venue-detail-label">Địa chỉ</span><strong id="vAddr">Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ</strong></div>
+    </div>
+    <div class="map" id="venueMap">
+      <svg viewBox="0 0 400 170" fill="none" stroke="currentColor" style="color:var(--gold)"><rect width="400" height="170" fill="var(--paper)" stroke="none"/><path d="M0 120C80 90 140 140 220 100S340 60 400 80M60 0v170M170 0l50 170M300 0l-40 170M0 40h400" stroke-width="1.5" opacity=".6"/><path d="M200 112c-14-22-26-34-26-48a26 26 0 0152 0c0 14-12 26-26 48z" fill="var(--red)" stroke="var(--gold)" stroke-width="2"/><circle cx="200" cy="64" r="9" fill="var(--paper)" stroke="none"/></svg>
+    </div>
+    <div class="btns"><a class="btn fill" id="dirBtn" href="#" target="_blank" rel="noopener">Chỉ đường trên Google Maps</a></div>
+  </div>
 </section>
 
 <section id="prog" class="rv">
@@ -436,6 +475,22 @@ const weddingConfig = {
   mapEmbed: "",       // dán link "Nhúng bản đồ" của Google Maps nếu muốn ghim chính xác
   embedMap: true,     // false = dùng bản đồ minh họa thay cho Google Map
   mapUrl: "",          // link Google Maps (nếu để trống sẽ tự tạo từ tên/địa chỉ)
+  venueLocations: {
+    groom: {
+      event: "Tiệc cưới", side: "Nhà trai", time: "Vào lúc 10 giờ 00 phút",
+      date: "Chủ nhật | ngày 27 tháng 12 năm 2026",
+      lunar: "Tức ngày 19 tháng 11 năm Bính Ngọ",
+      venue: "Nhà trai", address: "Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ",
+      mapQuery: "21.260889,105.083194", mapEmbed: "", mapUrl: ""
+    },
+    bride: {
+      event: "Lễ vu quy", side: "Nhà gái", time: "Vào lúc 07 giờ 00 phút",
+      date: "Chủ nhật | ngày 27 tháng 12 năm 2026",
+      lunar: "Tức ngày 19 tháng 11 năm Bính Ngọ",
+      venue: "Nhà gái", address: "Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội",
+      mapQuery: "Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội", mapEmbed: "", mapUrl: ""
+    }
+  }, // hai địa điểm trong bộ chuyển Nhà trai / Nhà gái
   photos: ["images/optimized/4P9A3607-thumb.webp", "images/optimized/4P9A3702-thumb.webp", "images/optimized/4P9A3613-thumb.webp"],          // tối đa 3 ảnh
   schedule: [],        // lịch trình trong ngày, ví dụ: ["14:00","Lễ gia tiên"], ["18:30","Nghi thức thành hôn"]
   autoScrollSpeed: 40,  // tốc độ tự cuộn khi mở thiệp (px mỗi giây); đặt 0 để tắt
@@ -498,7 +553,7 @@ if(ok){
   $('at').textContent='Vào lúc '+P.hour+':'+P.minute+' - '+P.weekday;
   $('dayLine').textContent='Ngày '+P.day+' tháng '+P.month+' năm '+P.year;
   $('monthLine').textContent='Tháng '+(+P.month)+' / '+P.year;
-  const end=new Date(+d+4*3600e3),title='Đám cưới '+c.groom+' & '+c.bride,place=(c.venue+' '+c.address).trim();
+  const end=new Date(+d+4*3600e3),title='Đám cưới '+c.groom+' & '+c.bride,groomVenue=(c.venueLocations&&c.venueLocations.groom)||{},place=[groomVenue.venue||c.venue,groomVenue.address||c.address].filter(Boolean).join(' ').trim();
   const g=x=>x.toISOString().replace(/[-:]|\.\d{3}/g,''),iso=x=>x.toISOString().replace(/\.\d{3}/,'');
   $('calGg').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+g(d)+'/'+g(end)+'&location='+encodeURIComponent(place);
   $('calOut').href='https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(title)+'&startdt='+encodeURIComponent(iso(d))+'&enddt='+encodeURIComponent(iso(end))+'&location='+encodeURIComponent(place);
@@ -518,17 +573,82 @@ const cdv=(a,b,e,f)=>$('cd').innerHTML=[[a,'Ngày'],[b,'Giờ'],[e,'Phút'],[f,'
 if(ok){const tick=()=>{let s=Math.max(0,Math.floor((d-Date.now())/1000));const v=[86400,3600,60,1].map(n=>{const x=Math.floor(s/n);s%=n;return x});cdv(...v)};tick();setInterval(tick,1000)}
 else cdv('xx','xx','xx','xx');
 
-/* Địa điểm */
-$('vName').textContent=c.venue||'xxx'; $('vAddr').textContent=c.address?'Địa chỉ: '+c.address:'';
-const dest=(c.mapQuery||c.address||c.venue||'').trim();
-if(c.embedMap!==false&&(c.mapEmbed||dest)){
-  const f=document.createElement('iframe');
-  f.title='Bản đồ địa điểm tiệc cưới'; f.loading='lazy'; f.referrerPolicy='no-referrer-when-downgrade'; f.allowFullscreen=true;
-  f.src=c.mapEmbed||('https://www.google.com/maps?q='+encodeURIComponent(dest)+'&hl=vi&z=15&output=embed');
-  const m=document.querySelector('.map'); m.innerHTML=''; m.classList.add('live'); m.appendChild(f);
+/* Địa điểm: chuyển đổi giữa tiệc cưới nhà trai và lễ vu quy nhà gái */
+const defaultVenueDate='Chủ nhật | ngày 27 tháng 12 năm 2026';
+const defaultVenueLunar='Tức ngày 19 tháng 11 năm Bính Ngọ';
+const configuredVenues=c.venueLocations||{};
+const venueLocations={
+  groom:{event:'Tiệc cưới',side:'Nhà trai',time:'Vào lúc 10 giờ 00 phút',date:defaultVenueDate,lunar:c.lunar||defaultVenueLunar,venue:c.venue||'Nhà trai',address:c.address||'',mapQuery:c.mapQuery||c.address||c.venue||'',...(configuredVenues.groom||{}),mapEmbed:(configuredVenues.groom&&configuredVenues.groom.mapEmbed)||c.mapEmbed||'',mapUrl:(configuredVenues.groom&&configuredVenues.groom.mapUrl)||c.mapUrl||''},
+  bride:{event:'Lễ vu quy',side:'Nhà gái',time:'Vào lúc 07 giờ 00 phút',date:defaultVenueDate,lunar:defaultVenueLunar,venue:'Nhà gái',address:'Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội',mapQuery:'Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội',mapEmbed:'',mapUrl:'',...(configuredVenues.bride||{})}
+};
+let activeVenue='groom';
+function renderVenue(key){
+  const venue=venueLocations[key]||venueLocations.groom;
+  activeVenue=key==='bride'?'bride':'groom';
+  $('venueSwitch').dataset.selected=activeVenue;
+  $('venueSwitch').querySelectorAll('[data-venue]').forEach(button=>{
+    const selected=button.dataset.venue===activeVenue;
+    button.setAttribute('aria-pressed',String(selected));
+    button.classList.toggle('is-active',selected);
+  });
+  $('vEvent').textContent=venue.event||'Địa điểm';
+  $('vName').textContent=venue.side||venue.venue||'';
+  $('vTime').textContent=venue.time||'';
+  $('vDate').textContent=venue.date||defaultVenueDate;
+  $('vLunar').textContent=venue.lunar||defaultVenueLunar;
+  $('vAddr').textContent=venue.address||'Địa chỉ sẽ được cập nhật';
+  const destination=String(venue.mapQuery||venue.address||venue.venue||'').trim();
+  const map=$('venueMap');
+  map.innerHTML='';
+  if(c.embedMap!==false&&(venue.mapEmbed||destination)){
+    const frame=document.createElement('iframe');
+    frame.title='Google Maps - '+(venue.event||venue.side||'Địa điểm');
+    frame.loading='lazy';
+    frame.referrerPolicy='no-referrer-when-downgrade';
+    frame.allowFullscreen=true;
+    frame.src=venue.mapEmbed||('https://www.google.com/maps?q='+encodeURIComponent(destination)+'&hl=vi&z=16&output=embed');
+    map.appendChild(frame);
+    map.classList.add('live');
+  }else{
+    map.classList.remove('live');
+    map.innerHTML='<p class="sub" style="padding:28px 12px">Bản đồ sẽ được cập nhật.</p>';
+  }
+  const directions=venue.mapUrl||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination));
+  $('dirBtn').href=directions;
+  $('dirBtn').classList.toggle('off',!destination);
+  $('venueEventCard').dataset.event=activeVenue;
+  $('venueEventCard').style.animation='none';
+  void $('venueEventCard').offsetWidth;
+  $('venueEventCard').style.animation='';
 }
-if(c.mapUrl||dest) $('dirBtn').href=c.mapUrl||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest));
-else $('dirBtn').classList.add('off');
+$('venueSwitch').addEventListener('click',event=>{
+  const button=event.target.closest('[data-venue]');
+  if(button)renderVenue(button.dataset.venue);
+});
+let venuePointerStart=null,suppressVenueClickUntil=0;
+$('venueSwitch').addEventListener('pointerdown',event=>{venuePointerStart={x:event.clientX,y:event.clientY};},{passive:true});
+$('venueSwitch').addEventListener('pointerup',event=>{
+  if(!venuePointerStart)return;
+  const dx=event.clientX-venuePointerStart.x,dy=event.clientY-venuePointerStart.y;
+  venuePointerStart=null;
+  if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy)){
+    renderVenue(dx<0?'bride':'groom');
+    suppressVenueClickUntil=Date.now()+450;
+  }
+},{passive:true});
+$('venueSwitch').addEventListener('pointercancel',()=>{venuePointerStart=null;},{passive:true});
+$('venueSwitch').addEventListener('click',event=>{
+  if(Date.now()<suppressVenueClickUntil){event.preventDefault();event.stopImmediatePropagation();}
+},true);
+$('venueSwitch').addEventListener('keydown',event=>{
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+    event.preventDefault();
+    const next=event.key==='ArrowLeft'?'groom':'bride';
+    renderVenue(next);
+    $('venueSwitch').querySelector('[data-venue="'+next+'"]').focus();
+  }
+});
+renderVenue('groom');
 
 /* Lịch trình: hiển thị dữ liệu có sẵn trước, cập nhật từ API khi API trả lời */
 const renderSchedule=()=>{

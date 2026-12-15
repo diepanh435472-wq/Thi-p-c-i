@@ -65,12 +65,26 @@ Khu vực **Thêm vào lịch** cung cấp:
 
 Các liên kết được tạo dựa trên ngày, giờ, tên cô dâu chú rể và địa điểm trong `weddingConfig`.
 
-### 2.7. Địa điểm và chỉ đường
+### 2.7. Hai địa điểm: Lễ vu quy và tiệc cưới
 
-- Hiển thị tên địa điểm, địa chỉ và bản đồ.
-- Có thể dùng bản đồ nhúng Google Maps hoặc bản đồ minh họa.
-- Nút **Chỉ đường** mở đường đi trên Google Maps.
-- Bản đồ nhúng được đặt `loading="lazy"` để tránh tải sớm khi khách chưa cuộn đến khu vực này.
+Khu vực **Địa điểm tổ chức** có bộ chuyển đổi dạng thanh trượt gồm hai lựa chọn **Nhà trai** và **Nhà gái**. Khách có thể:
+
+- Chạm một trong hai nút để chọn nhanh.
+- Vuốt thanh chọn sang trái để chuyển sang Nhà gái hoặc sang phải để trở về Nhà trai.
+- Dùng phím mũi tên trái/phải khi thanh chọn đang được focus.
+
+Mỗi lựa chọn cập nhật đồng bộ tên sự kiện, thời gian, ngày dương lịch, ngày âm lịch, địa chỉ, bản đồ Google Maps và nút chỉ đường.
+
+Thông tin đang được cấu hình trong bản này:
+
+| Lựa chọn | Sự kiện | Thời gian | Địa điểm |
+|---|---|---|---|
+| Nhà trai | Tiệc cưới | 10 giờ 00 phút, Chủ nhật 27/12/2026 | Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ |
+| Nhà gái | Lễ vu quy | 07 giờ 00 phút, Chủ nhật 27/12/2026 | Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội |
+
+Cả hai đều hiển thị ngày âm lịch **19 tháng 11 năm Bính Ngọ**. Bản đồ được tạo từ tọa độ/từ khóa địa điểm tương ứng; nút **Chỉ đường trên Google Maps** mở tuyến đường đến lựa chọn hiện tại. Bản đồ nhúng dùng `loading="lazy"` để hạn chế tải sớm.
+
+> **Độ chính xác bản đồ:** địa điểm Nhà trai đang dùng tọa độ đã có trong cấu hình cũ. Địa điểm Nhà gái đang tìm theo tên thôn và xã; nếu cần ghim chính xác tới cổng nhà/địa điểm tổ chức, hãy thay `mapQuery` bằng tọa độ Google Maps hoặc điền URL nhúng/URL chỉ đường đã xác nhận.
 
 ### 2.8. Lịch trình ngày cưới
 
@@ -230,13 +244,20 @@ Các trường cấu hình chính:
 | `mapQuery` | Từ khóa/tọa độ để tìm địa điểm trên Google Maps |
 | `mapEmbed` | URL nhúng Google Maps tùy chỉnh; để trống để tự tạo từ `mapQuery`/địa chỉ |
 | `embedMap` | `true` để hiển thị bản đồ nhúng; `false` để giữ bản đồ minh họa |
-| `mapUrl` | URL chỉ đường tùy chỉnh; để trống thì trang tự tạo URL Google Maps |
+| `mapUrl` | URL chỉ đường tùy chỉnh cũ; để trống thì trang tự tạo URL Google Maps |
+| `venueLocations.groom` | Cấu hình sự kiện Nhà trai: tên sự kiện, thời gian, ngày, âm lịch, địa chỉ, từ khóa/tọa độ bản đồ |
+| `venueLocations.bride` | Cấu hình sự kiện Nhà gái với các trường tương tự Nhà trai |
+| `venueLocations.*.mapQuery` | Địa chỉ hoặc tọa độ tìm kiếm Google Maps cho từng địa điểm |
+| `venueLocations.*.mapEmbed` | URL iframe Google Maps riêng cho từng địa điểm; để trống thì tự tạo từ `mapQuery` |
+| `venueLocations.*.mapUrl` | URL chỉ đường riêng cho từng địa điểm; để trống thì tự tạo từ `mapQuery` |
 | `photos` | Danh sách tối đa 3 ảnh album |
 | `schedule` | Mảng các cặp `["giờ", "hoạt động"]` |
 | `autoScrollSpeed` | Tốc độ cuộn tự động tính bằng pixel/giây; `0` để tắt |
 | `petals` | `true` bật cánh hoa; `false` tắt |
 
 Ví dụ cấu hình tối giản:
+
+> Trong bản thiệp hiện tại, `date` ở cấp cao nhất vẫn là giờ tiệc cưới 10:00 để giữ nguyên đồng hồ đếm ngược và liên kết thêm vào lịch. Thời gian hiển thị trong bộ chuyển địa điểm lấy từ `venueLocations.groom.time` và `venueLocations.bride.time`.
 
 ```js
 const weddingConfig = {
@@ -264,6 +285,32 @@ const weddingConfig = {
   mapEmbed: "",
   embedMap: true,
   mapUrl: "",
+  venueLocations: {
+    groom: {
+      event: "Tiệc cưới",
+      side: "Nhà trai",
+      time: "Vào lúc 10 giờ 00 phút",
+      date: "Chủ nhật | ngày 27 tháng 12 năm 2026",
+      lunar: "Tức ngày 19 tháng 11 năm Bính Ngọ",
+      venue: "Nhà trai",
+      address: "Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ",
+      mapQuery: "21.260889,105.083194",
+      mapEmbed: "",
+      mapUrl: ""
+    },
+    bride: {
+      event: "Lễ vu quy",
+      side: "Nhà gái",
+      time: "Vào lúc 07 giờ 00 phút",
+      date: "Chủ nhật | ngày 27 tháng 12 năm 2026",
+      lunar: "Tức ngày 19 tháng 11 năm Bính Ngọ",
+      venue: "Nhà gái",
+      address: "Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội",
+      mapQuery: "Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội",
+      mapEmbed: "",
+      mapUrl: ""
+    }
+  },
   photos: [
     "images/optimized/anh-1-thumb.webp",
     "images/optimized/anh-2-thumb.webp",
