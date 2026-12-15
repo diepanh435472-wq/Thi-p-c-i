@@ -108,16 +108,16 @@ body{font-variant-numeric:lining-nums}
 .cd b{font-size:1.4rem}
 @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
 body.pre #couple .cap,body.pre #couple .single-photo{opacity:0}
-body.opened #couple .cap{animation:rise .9s .1s both}
-body.opened #couple .single-photo{animation:rise 1s .35s both}
+body.opened #couple .cap{animation:rise .45s .05s both}
+body.opened #couple .single-photo{animation:rise .45s .1s both}
 .amp{animation:glow 3s ease-in-out infinite}
 @keyframes glow{50%{text-shadow:0 0 14px var(--gold)}}
 .orn path:first-child{stroke-dasharray:130}
 .rv.in .orn path:first-child{animation:draw 1.6s ease-out backwards}
 @keyframes draw{from{stroke-dashoffset:130}}
-.rv.in .frame{animation:pop .9s backwards}
-.rv.in .frame:nth-child(2){animation-delay:.15s}
-.rv.in .frame:nth-child(3){animation-delay:.3s}
+.rv.in .frame{animation:pop .45s backwards}
+.rv.in .frame:nth-child(2){animation-delay:.08s}
+.rv.in .frame:nth-child(3){animation-delay:.16s}
 @keyframes pop{from{opacity:0;transform:translateY(34px) rotate(-8deg) scale(.92)}}
 .frame:hover{transform:rotate(0) translateY(-5px) scale(1.03);box-shadow:0 10px 22px rgba(74,42,34,.35)}
 .frame:nth-child(2):hover{transform:rotate(0) translateY(-5px) scale(1.03);box-shadow:0 10px 22px rgba(74,42,34,.35)}
@@ -170,7 +170,7 @@ body.opened #couple .single-photo{animation:rise 1s .35s both}
 #qnav button{flex:0 0 auto;padding:7px 12px;border:1px solid var(--gold);background:none;color:var(--ink);font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
 #qnav button.play{border-color:var(--red);background:var(--red);color:#fffaf0}
 body.hasnav{padding-bottom:64px}
-.rv{opacity:0;transform:translateY(16px);transition:opacity .8s,transform .8s}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s}
 .rv.in{opacity:1;transform:none}
 [hidden]{display:none!important}
 footer{padding:24px;text-align:center}
@@ -293,7 +293,7 @@ const weddingConfig = {
   bride: "TRANG NINH",
   groomFamily: { father: "ĐẶNG CHÍ DŨNG", mother: "NGUYỄN THỊ THẮNG", address: "Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ", oldAddress: "Thôn Hang Đùng, Xã Ngọc Lập, Huyện Yên Lập, Tỉnh Phú Thọ" },   // father/mother: chỉ ghi tên, chữ "Ông" và "Bà" tự thêm
   brideFamily: { father: "TRẦN NGỌC TUẤN", mother: "NGUYỄN THỊ HÀO", address: "Thôn Phúc Lộc (Thôn Hòe Thị cũ), Xã Thượng Phúc, Thành phố Hà Nội", oldAddress: "Thôn Hòe Thị, Xã Nguyễn Trãi, Huyện Thường Tín, Thành phố Hà Nội" },
-  groomPhoto: "images/60x90/4P9A3613.jpg", bridePhoto: "",
+  groomPhoto: "images/optimized/4P9A3613-hero.webp", bridePhoto: "",
   albumUrl: "",         // link trang album đầy đủ cho nút "Xem thêm"     // ảnh cô dâu chú rể ở đầu thiệp
   ceremonyAt: "Nhà Trai",
   date: "2026-12-27T10:00:00+07:00",          // giờ Việt Nam, dạng "2027-03-20T11:00:00+07:00"
@@ -304,7 +304,7 @@ const weddingConfig = {
   mapEmbed: "",       // dán link "Nhúng bản đồ" của Google Maps nếu muốn ghim chính xác
   embedMap: true,     // false = dùng bản đồ minh họa thay cho Google Map
   mapUrl: "",          // link Google Maps (nếu để trống sẽ tự tạo từ tên/địa chỉ)
-  photos: ["images/60x90/4P9A3607.jpg", "images/15x21/4P9A3702.jpg", "images/60x90/4P9A3613.jpg"],          // tối đa 3 ảnh
+  photos: ["images/optimized/4P9A3607-thumb.webp", "images/optimized/4P9A3702-thumb.webp", "images/optimized/4P9A3613-thumb.webp"],          // tối đa 3 ảnh
   schedule: [],        // lịch trình trong ngày, ví dụ: ["14:00","Lễ gia tiên"], ["18:30","Nghi thức thành hôn"]
   autoScrollSpeed: 40,  // tốc độ tự cuộn khi mở thiệp (px mỗi giây); đặt 0 để tắt
   petals: true,        // false = tắt cánh hoa rơi
@@ -316,15 +316,24 @@ const weddingConfig = {
 /* ======================================================================================= */
 /* Lấy thông tin đã chỉnh trong trang quản lý (nếu có); lỗi thì dùng cấu hình ở trên */
 (async()=>{
-try{const r=await fetch('/api/schedule',{cache:'no-store'});if(r.ok){const d=await r.json();if(Array.isArray(d))weddingConfig.schedule=d}}catch(e){}
+// Lấy lịch trình nền, không chặn việc dựng thiệp và tải ảnh.
+const schedulePromise = fetch('/api/schedule',{cache:'no-store'})
+  .then(r=>r.ok?r.json():null)
+  .catch(()=>null);
 const $=id=>document.getElementById(id), c=weddingConfig, p2=n=>String(n).padStart(2,'0');
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 $('groom').textContent=c.groom; $('bride').textContent=c.bride; $('yr').textContent=new Date().getFullYear();
 $('hGroom').textContent=c.groom; $('hBride').textContent=c.bride; $('eG').textContent=c.groom; $('eB').textContent=c.bride;
 // Ảnh chung của cả 2
 const mainPhoto = c.groomPhoto || c.bridePhoto; // Dùng 1 ảnh đẹp nhất
-$('cPhotoMain').innerHTML = mainPhoto ? `<img alt="Cô dâu & Chú rể">` : `<div class="ph">Ảnh cô dâu & chú rể</div>`;
-if(mainPhoto) $('cPhotoMain').firstChild.src = mainPhoto;
+$('cPhotoMain').innerHTML = mainPhoto ? `<img alt="Cô dâu & Chú rể">` : `<div class="ph">Ảnh cô dâu & Chú rể</div>`;
+if(mainPhoto){
+  const heroImg=$('cPhotoMain').firstChild;
+  heroImg.loading='eager';
+  heroImg.decoding='async';
+  heroImg.fetchPriority='high';
+  heroImg.src=mainPhoto;
+}
 const par=f=>'Ông '+esc(f.father)+'<br>Bà '+esc(f.mother); $('gP').innerHTML=par(c.groomFamily); $('gA').innerHTML='Địa chỉ: '+esc(c.groomFamily.address)+(c.groomFamily.oldAddress?'<br><span class="tbd">(trước đây: '+esc(c.groomFamily.oldAddress)+')</span>':'');
 $('bP').innerHTML=par(c.brideFamily); $('bA').innerHTML='Địa chỉ: '+esc(c.brideFamily.address)+(c.brideFamily.oldAddress?'<br><span class="tbd">(trước đây: '+esc(c.brideFamily.oldAddress)+')</span>':'');
 $('ceremony').textContent='Lễ thành hôn '+c.ceremonyAt;
@@ -379,8 +388,20 @@ if(c.embedMap!==false&&(c.mapEmbed||dest)){
 if(c.mapUrl||dest) $('dirBtn').href=c.mapUrl||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest));
 else $('dirBtn').classList.add('off');
 
-/* Lịch trình */
-$('sched').innerHTML=!c.schedule.length?'<li><span class="tbd">Lịch trình sẽ được cập nhật</span></li>':c.schedule.map((s,i)=>`<li><i>${i+1}.</i><span class="t">${esc(s[0])}</span><span>${esc(s[1])}</span></li>`).join('');
+/* Lịch trình: hiển thị dữ liệu có sẵn trước, cập nhật từ API khi API trả lời */
+const renderSchedule=()=>{
+  const list=Array.isArray(c.schedule)?c.schedule:[];
+  $('sched').innerHTML=!list.length
+    ?'<li><span class="tbd">Lịch trình sẽ được cập nhật</span></li>'
+    :list.map((item,i)=>`<li><i>${i+1}.</i><span class="t">${esc(item[0])}</span><span>${esc(item[1])}</span></li>`).join('');
+};
+renderSchedule();
+schedulePromise.then(remoteSchedule=>{
+  if(Array.isArray(remoteSchedule)){
+    c.schedule=remoteSchedule;
+    renderSchedule();
+  }
+});
 
 /* Ảnh - tự động phân loại dọc/ngang */
 const n=Math.min(c.photos.length||3,3);
@@ -390,6 +411,9 @@ for(let i=0;i<n;i++){
   if(c.photos[i]){
     const img=document.createElement('img');
     img.alt='Ảnh cưới';
+    img.loading='lazy';
+    img.decoding='async';
+    img.fetchPriority='low';
     img.onload=function(){
       // Phân loại ảnh dựa vào tỷ lệ thực tế
       if(this.naturalWidth>this.naturalHeight){
@@ -412,7 +436,7 @@ try{ [['groom','Nhà trai'],['bride','Nhà gái']].forEach(([k,t])=>{
   const q=(c.qr||{})[k]||{}, d=document.createElement('div'); d.className='qrc';
   const h=document.createElement('h3'); h.textContent='Mừng cưới '+t; d.appendChild(h);
   const im=document.createElement('div'); im.className='qimg'; const none=()=>{im.innerHTML='<span>Mã QR sẽ được cập nhật</span>'};
-  if(q.img){const i=document.createElement('img'); i.alt='Mã QR chuyển khoản '+t; i.onerror=none; i.src=q.img; im.appendChild(i)} else none();
+  if(q.img){const i=document.createElement('img'); i.alt='Mã QR chuyển khoản '+t; i.loading='lazy'; i.decoding='async'; i.fetchPriority='low'; i.onerror=none; i.src=q.img; im.appendChild(i)} else none();
   d.appendChild(im);
   const info=[q.holder,q.bank,q.number].filter(Boolean).join(' · ');
   if(info){const p=document.createElement('p'); p.className='sub'; p.textContent=info; d.appendChild(p)}
