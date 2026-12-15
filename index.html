@@ -165,11 +165,26 @@ body.opened #couple .single-photo{animation:rise .45s .1s both}
 .calm{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:20;min-width:250px;background:var(--paper);border:1px solid var(--gold);box-shadow:0 8px 20px rgba(0,0,0,.35);text-align:left}
 .calm a{display:block;padding:11px 14px;border-bottom:1px dashed var(--gold);color:var(--ink);text-decoration:none;font-size:.9rem}
 .calm a:last-child{border:0}.calm a:hover{background:var(--bg);color:var(--red)}
-#qnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:2px solid var(--red);box-shadow:0 -6px 18px rgba(0,0,0,.3)}
+/* Menu nhanh dạng nút nổi; bảng lựa chọn bật ra từ chính nút ba gạch */
+#qnav{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60}
 #qnav[hidden]{display:none}
-#qnav button{flex:0 0 auto;padding:7px 12px;border:1px solid var(--gold);background:none;color:var(--ink);font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
-#qnav button.play{border-color:var(--red);background:var(--red);color:#fffaf0}
-body.hasnav{padding-bottom:64px}
+.quick-menu-panel{position:absolute;right:0;bottom:calc(100% + 13px);width:min(292px,calc(100vw - 32px));max-height:min(68vh,440px);overflow-y:auto;padding:9px;background:var(--paper);border:1px solid var(--gold);border-radius:13px;box-shadow:0 14px 38px rgba(0,0,0,.34),inset 0 0 0 1px rgba(169,130,43,.12);transform:translateY(14px) scale(.94);transform-origin:bottom right;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
+.quick-nav.is-open .quick-menu-panel{transform:translateY(0) scale(1);opacity:1;visibility:visible;pointer-events:auto}
+.quick-menu-panel .menu-item{display:flex;width:100%;align-items:center;gap:11px;padding:9px 10px;border:1px solid transparent;border-bottom:1px dashed rgba(169,130,43,.55);background:transparent;color:var(--ink);font:inherit;font-size:.88rem;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.quick-menu-panel .menu-item:last-child{border-bottom:0}
+.quick-menu-panel .menu-item:hover,.quick-menu-panel .menu-item:focus-visible{background:var(--bg);border-color:var(--gold);outline:none;transform:translateX(-2px)}
+.menu-symbol{display:inline-flex;flex:0 0 32px;width:32px;height:32px;align-items:center;justify-content:center;border:1px solid var(--gold);border-radius:50%;color:var(--red);font-family:Georgia,serif;font-size:1.05rem;line-height:1}
+.quick-menu-panel .menu-item.auto{margin-top:4px;padding-top:11px;border-top:1px solid var(--gold);border-bottom:0}
+.quick-menu-panel .menu-item.auto .menu-symbol{border-color:var(--red);background:var(--red);color:var(--paper)}
+.menu-toggle{display:flex;width:62px;height:62px;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;border:1px solid var(--gold);border-radius:50%;background:var(--red);color:var(--paper);box-shadow:0 7px 21px rgba(0,0,0,.3);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
+.menu-toggle:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(0,0,0,.36)}
+.menu-toggle:active{transform:scale(.95)}
+.menu-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.menu-toggle .menu-line{display:block;width:28px;height:3px;border-radius:3px;background:currentColor;transition:transform .24s ease,opacity .18s ease}
+.quick-nav.is-open .menu-toggle .menu-line:first-child{transform:translateY(9px) rotate(45deg)}
+.quick-nav.is-open .menu-toggle .menu-line:nth-child(2){transform:scaleX(.15);opacity:0}
+.quick-nav.is-open .menu-toggle .menu-line:last-child{transform:translateY(-9px) rotate(-45deg)}
+body.hasnav{padding-bottom:92px}
 .rv{opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s}
 .rv.in{opacity:1;transform:none}
 [hidden]{display:none!important}
@@ -279,10 +294,19 @@ footer{padding:24px;text-align:center}
 </section>
 
 </div></div>
-<nav id="qnav" hidden aria-label="Menu nhanh">
-  <button id="qplay" class="play" type="button">▶ Tự cuộn</button>
-  <button type="button" data-t="couple">Cô dâu chú rể</button><button type="button" data-t="info">Hai họ</button><button type="button" data-t="main">Lễ thành hôn</button><button type="button" data-t="album">Ảnh</button><button type="button" data-t="count">Lịch</button><button type="button" data-t="venue">Địa điểm</button><button type="button" data-t="prog">Lịch trình</button><button type="button" data-t="giftSec">Mừng cưới</button><button type="button" data-t="gameSec">Trò chơi</button>
-  <button id="qx" type="button" aria-label="Đóng menu">✕</button>
+<nav id="qnav" class="quick-nav" hidden aria-label="Menu điều hướng">
+  <div class="quick-menu-panel" id="qpanel" aria-hidden="true" inert>
+    <button class="menu-item" type="button" data-t="venue"><span class="menu-symbol" aria-hidden="true">⌖</span><span>Địa điểm</span></button>
+    <button class="menu-item" type="button" data-t="count"><span class="menu-symbol" aria-hidden="true">◷</span><span>Lịch</span></button>
+    <button class="menu-item" type="button" data-t="album"><span class="menu-symbol" aria-hidden="true">▧</span><span>Ảnh</span></button>
+    <button class="menu-item" type="button" data-t="main"><span class="menu-symbol" aria-hidden="true">✧</span><span>Lễ thành hôn</span></button>
+    <button class="menu-item" type="button" data-t="info"><span class="menu-symbol" aria-hidden="true">❖</span><span>Hai họ</span></button>
+    <button class="menu-item" type="button" data-t="couple"><span class="menu-symbol" aria-hidden="true">◇</span><span>Cô dâu chú rể</span></button>
+    <button id="qplay" class="menu-item auto" type="button"><span class="menu-symbol" aria-hidden="true">↻</span><span>Tự động cuộn</span></button>
+  </div>
+  <button id="qToggle" class="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="qpanel">
+    <span class="menu-line" aria-hidden="true"></span><span class="menu-line" aria-hidden="true"></span><span class="menu-line" aria-hidden="true"></span>
+  </button>
 </nav>
 <footer class="cap" style="font-size:.65rem;opacity:.7">Eternal Love · <span id="yr"></span></footer>
 
@@ -291,8 +315,8 @@ footer{padding:24px;text-align:center}
 const weddingConfig = {
   groom: "CHÍ HẢI",
   bride: "TRANG NINH",
-  groomFamily: { father: "ĐẶNG CHÍ DŨNG", mother: "NGUYỄN THỊ THẮNG", address: "Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ", oldAddress: "Thôn Hang Đùng, Xã Ngọc Lập, Huyện Yên Lập, Tỉnh Phú Thọ" },   // father/mother: chỉ ghi tên, chữ "Ông" và "Bà" tự thêm
-  brideFamily: { father: "TRẦN NGỌC TUẤN", mother: "NGUYỄN THỊ HÀO", address: "Thôn Phúc Lộc (Thôn Hòe Thị cũ), Xã Thượng Phúc, Thành phố Hà Nội", oldAddress: "Thôn Hòe Thị, Xã Nguyễn Trãi, Huyện Thường Tín, Thành phố Hà Nội" },
+  groomFamily: { father: "ĐẶNG CHÍ DŨNG", mother: "NGUYỄN THỊ THẮNG", address: "Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ" },   // father/mother: chỉ ghi tên, chữ "Ông" và "Bà" tự thêm
+  brideFamily: { father: "TRẦN NGỌC TUẤN", mother: "NGUYỄN THỊ HÀO", address: "Thôn Phúc Lộc (Thôn Hòe Thị cũ), Xã Thượng Phúc, Thành phố Hà Nội" },
   groomPhoto: "images/optimized/4P9A3613-hero.webp", bridePhoto: "",
   albumUrl: "",         // link trang album đầy đủ cho nút "Xem thêm"     // ảnh cô dâu chú rể ở đầu thiệp
   ceremonyAt: "Nhà Trai",
@@ -334,8 +358,8 @@ if(mainPhoto){
   heroImg.fetchPriority='high';
   heroImg.src=mainPhoto;
 }
-const par=f=>'Ông '+esc(f.father)+'<br>Bà '+esc(f.mother); $('gP').innerHTML=par(c.groomFamily); $('gA').innerHTML='Địa chỉ: '+esc(c.groomFamily.address)+(c.groomFamily.oldAddress?'<br><span class="tbd">(trước đây: '+esc(c.groomFamily.oldAddress)+')</span>':'');
-$('bP').innerHTML=par(c.brideFamily); $('bA').innerHTML='Địa chỉ: '+esc(c.brideFamily.address)+(c.brideFamily.oldAddress?'<br><span class="tbd">(trước đây: '+esc(c.brideFamily.oldAddress)+')</span>':'');
+const par=f=>'Ông '+esc(f.father)+'<br>Bà '+esc(f.mother); $('gP').innerHTML=par(c.groomFamily); $('gA').textContent=c.groomFamily.address?'Địa chỉ: '+c.groomFamily.address:'';
+$('bP').innerHTML=par(c.brideFamily); $('bA').textContent=c.brideFamily.address?'Địa chỉ: '+c.brideFamily.address:'';
 $('ceremony').textContent='Lễ thành hôn '+c.ceremonyAt;
 
 /* Khách mời theo link: ?khach=Tên */
@@ -493,12 +517,24 @@ try{(function(){
  $('gReset').onclick=reset;reset();
 })()}catch(e){}
 
-/* Tự cuộn khi mở thiệp, chạm hoặc cuộn thì dừng và hiện menu nhanh */
+/* Tự cuộn khi mở thiệp, chạm hoặc cuộn thì dừng và hiện nút menu */
 const auto={on:false,last:0,pos:0,expect:0};
 const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function showNav(on){$('qnav').hidden=!on;document.body.classList.toggle('hasnav',on)}
+function setMenuOpen(open){
+  const nav=$('qnav'),panel=$('qpanel'),toggle=$('qToggle');
+  nav.classList.toggle('is-open',open);
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.setAttribute('aria-label',open?'Đóng menu':'Mở menu');
+  panel.setAttribute('aria-hidden',String(!open));
+  panel.inert=!open;
+}
+function showNav(on){
+  if(!on)setMenuOpen(false);
+  $('qnav').hidden=!on;
+  document.body.classList.toggle('hasnav',on);
+}
 function stopAuto(show){ if(auto.on){auto.on=false;document.documentElement.style.scrollBehavior=''}
-  $('qplay').textContent='▶ Tự cuộn'; if(show)showNav(true)}
+  if(show)showNav(true)}
 function startAuto(){ const sp=c.autoScrollSpeed===undefined?40:+c.autoScrollSpeed;
   if(auto.on)return; if(REDUCED||!(sp>0)){showNav(true);return}
   auto.on=true;auto.last=0;auto.pos=window.scrollY;auto.expect=auto.pos;
@@ -511,11 +547,18 @@ function startAuto(){ const sp=c.autoScrollSpeed===undefined?40:+c.autoScrollSpe
    if(auto.pos>=max-1){stopAuto(true);return}
    requestAnimationFrame(step)})}
 ['wheel','touchstart','touchmove','mousedown'].forEach(ev=>addEventListener(ev,()=>{if(auto.on)stopAuto(true)},{passive:true}));
-addEventListener('keydown',e=>{if(auto.on&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))stopAuto(true)});
-$('qnav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='qplay'){startAuto();return}
-  if(b.id==='qx'){showNav(false);return}
-  const t=document.getElementById(b.dataset.t);if(t){t.scrollIntoView({behavior:'smooth',block:'start'})}});
+addEventListener('keydown',e=>{
+  if(auto.on&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))stopAuto(true);
+  if(e.key==='Escape'&&!$('qnav').hidden)setMenuOpen(false);
+});
+$('qnav').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='qToggle'){setMenuOpen(!$('qnav').classList.contains('is-open'));return}
+  if(b.id==='qplay'){setMenuOpen(false);startAuto();return}
+  const t=document.getElementById(b.dataset.t);
+  if(t){setMenuOpen(false);t.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#qnav'))setMenuOpen(false)});
 
 /* Hiệu ứng hiện dần */
 const els=document.querySelectorAll('.rv');
