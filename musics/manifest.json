@@ -1,3 +1,44 @@
 {
-  "tracks": []
+  "tracks": [
+    {
+      "file": "1.Lễ Đường - KAI ĐINH.mp3",
+      "number": 1,
+      "title": "Lễ Đường   KAI ĐINH"
+    },
+    {
+      "file": "2.Đô Trưởng - ĐẠT G.mp3",
+      "number": 2,
+      "title": "Đô Trưởng   ĐẠT G"
+    },
+    {
+      "file": "3.Nổi Gió Lên - PHAN NHƯ THÙY.mp3",
+      "number": 3,
+      "title": "Nổi Gió Lên   PHAN NHƯ THÙY"
+    },
+    {
+      "file": "4.Váy Cưới - KAI ĐINH x ERIK.mp3",
+      "number": 4,
+      "title": "Váy Cưới   KAI ĐINH x ERIK"
+    },
+    {
+      "file": "5.Từ 1 Thành 2 - KAI ĐINH x AMEE.mp3",
+      "number": 5,
+      "title": "Từ 1 Thành 2   KAI ĐINH x AMEE"
+    },
+    {
+      "file": "6.Chăm Em Một Đời - ĐỨC PHÚC.mp3",
+      "number": 6,
+      "title": "Chăm Em Một Đời   ĐỨC PHÚC"
+    },
+    {
+      "file": "7.Phải Có Em - KAI DINH.mp3",
+      "number": 7,
+      "title": "Phải Có Em   KAI DINH"
+    },
+    {
+      "file": "8.Có Em Chờ - MIN.mp3",
+      "number": 8,
+      "title": "Có Em Chờ   MIN"
+    }
+  ]
 }
