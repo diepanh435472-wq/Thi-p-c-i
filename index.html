@@ -209,7 +209,7 @@ body{position:relative}
 .music-track:hover,.music-track:focus-visible{border-color:rgba(169,130,43,.55);background:rgba(169,130,43,.08);outline:none;transform:translateX(2px)}
 .music-track.is-current{border-color:var(--gold);background:rgba(169,130,43,.12)}
 .music-track-number{display:flex;width:29px;height:29px;flex:0 0 29px;align-items:center;justify-content:center;border:1px solid var(--gold);border-radius:50%;color:var(--red);font:600 .7rem 'Lora',Georgia,serif}
-.music-track-name{min-width:0;overflow:hidden;font-size:.82rem;text-overflow:ellipsis;white-space:nowrap}
+.music-track-name{display:block;min-width:0;overflow-wrap:anywhere;font-size:.78rem;line-height:1.5;white-space:normal}
 .music-empty{margin:8px 3px 12px;padding:13px;border:1px dashed var(--gold);border-radius:12px;color:var(--ink);font-size:.78rem;line-height:1.55;opacity:.8}
 .music-controls{display:grid;gap:5px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(169,130,43,.45)}
 .music-switch{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -369,8 +369,8 @@ footer{padding:24px;text-align:center}
       <p class="music-empty" id="musicEmpty">Chưa có nhạc. Hãy thêm file MP3 vào thư mục <strong>musics</strong>, sau đó chạy <strong>generate-music-manifest.py</strong>.</p>
     </div>
     <div class="music-controls">
-      <button class="music-switch" id="musicAutoplay" type="button" role="switch" aria-checked="false">
-        <span class="music-switch-copy"><span class="music-switch-title">Tự động phát</span><span class="music-switch-hint">Phát lần lượt theo số thứ tự</span></span><span class="music-switch-ui" aria-hidden="true"></span>
+      <button class="music-switch" id="musicAutoplay" type="button" role="switch" aria-checked="true">
+        <span class="music-switch-copy"><span class="music-switch-title">Tự động phát</span><span class="music-switch-hint">Mặc định bật khi mở thiệp · phát theo số thứ tự</span></span><span class="music-switch-ui" aria-hidden="true"></span>
       </button>
       <button class="music-switch" id="musicShuffle" type="button" role="switch" aria-checked="false">
         <span class="music-switch-copy"><span class="music-switch-title">Xáo trộn</span><span class="music-switch-hint">Mỗi vòng phát đủ bài, không trùng lặp</span></span><span class="music-switch-ui" aria-hidden="true"></span>
@@ -379,7 +379,7 @@ footer{padding:24px;text-align:center}
         <span class="music-switch-copy"><span class="music-switch-title">Lặp lại</span><span class="music-switch-hint">Phát lại danh sách sau khi hết</span></span><span class="music-switch-ui" aria-hidden="true"></span>
       </button>
     </div>
-    <p class="music-footnote">Chọn một bài để lặp riêng bài đó. Bật Tự động phát để nghe cả danh sách; Xáo trộn sẽ không phát trùng bài trong cùng một vòng.</p>
+    <p class="music-footnote">Tự động phát được bật sẵn khi mở thiệp. Chọn một bài để lặp riêng bài đó; xáo trộn không phát trùng trong cùng một vòng. Một số trình duyệt có thể chặn âm thanh tự phát, khi đó chỉ cần chạm một lần vào thiệp.</p>
   </div>
   <button id="musicToggle" class="music-disc-button" type="button" aria-label="Mở menu âm nhạc" aria-expanded="false" aria-controls="musicPanel">
     <span class="vinyl-record" aria-hidden="true"></span>
@@ -535,6 +535,8 @@ $('moreBtn').hidden=!c.albumUrl; if(c.albumUrl) $('moreBtn').href=c.albumUrl;
   const root=document.documentElement; root.style.overflow='hidden'; document.body.classList.add('pre');
   const reset=()=>{y0=null;ev.style.transform='';fl.style.transform=''};
   function open(){ if(opened) return; opened=true; reset(); env.classList.add('open');
+    // Bắt đầu nhạc ngay trong thao tác mở thiệp để trình duyệt nhận diện đây là tương tác của khách.
+    requestDefaultMusicAutoplay();
     setTimeout(()=>{env.classList.add('done');root.style.overflow='';window.scrollTo(0,0);document.body.classList.replace('pre','opened');petals();$('musicDock').hidden=false;setTimeout(startAuto,1800)},2700);
     setTimeout(()=>env.remove(),3700); }
   env.addEventListener('pointerdown',e=>{y0=e.clientY});
@@ -656,10 +658,11 @@ $('qnav').addEventListener('click',e=>{
 });
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#qnav'))setMenuOpen(false);if(!e.target.closest('#musicDock'))setMusicPanelOpen(false)});
 
-/* Trình phát nhạc: danh sách lấy từ musics/manifest.json vì trình duyệt không thể tự liệt kê file trong thư mục */
+/* Trình phát nhạc: đọc musics/manifest.json (trình duyệt không thể tự liệt kê file trong thư mục) */
 const musicAudio=$('musicAudio');
-const musicState={tracks:[],current:-1,autoplay:false,shuffle:false,repeat:false,singleLoop:false,queue:[],position:0,playing:false};
+const musicState={tracks:[],current:-1,autoplay:true,shuffle:false,repeat:false,singleLoop:false,queue:[],position:0,playing:false,invitationOpened:false,pendingAutoplay:false,autoplayStarted:false,needsUserGesture:false};
 const musicEls={dock:$('musicDock'),panel:$('musicPanel'),toggle:$('musicToggle'),list:$('musicTrackList'),empty:$('musicEmpty'),now:$('musicNow'),status:$('musicStatus'),play:$('musicPlayPause'),autoplay:$('musicAutoplay'),shuffle:$('musicShuffle'),repeat:$('musicRepeat')};
+setMusicSwitch(musicEls.autoplay,true);
 function setMusicPanelOpen(open){
   if(!musicEls.dock)return;
   musicEls.dock.classList.toggle('is-open',open);
@@ -670,6 +673,9 @@ function setMusicPanelOpen(open){
 }
 function setMusicStatus(text){musicEls.status.textContent=text}
 function setMusicSwitch(el,on){el.setAttribute('aria-checked',String(!!on))}
+function musicTrackNumber(track,index){return Number(track.number)||index+1}
+function trackTitle(track){return String(track.title||'Bài hát').trim()||'Bài hát'}
+function trackArtist(track){return String(track.artist||'Chưa cập nhật').trim()||'Chưa cập nhật'}
 function syncMusicUI(){
   musicEls.dock.classList.toggle('is-playing',musicState.playing);
   musicEls.play.disabled=!musicState.tracks.length;
@@ -677,15 +683,11 @@ function syncMusicUI(){
   setMusicSwitch(musicEls.autoplay,musicState.autoplay);
   setMusicSwitch(musicEls.shuffle,musicState.shuffle);
   setMusicSwitch(musicEls.repeat,musicState.repeat);
-  [...musicEls.list.querySelectorAll('.music-track')].forEach((el)=>{
+  [...musicEls.list.querySelectorAll('.music-track')].forEach(el=>{
     const active=Number(el.dataset.index)===musicState.current;
     el.classList.toggle('is-current',active);
     el.setAttribute('aria-current',active?'true':'false');
   });
-}
-function trackTitle(track){
-  if(track.title)return track.title;
-  return String(track.file||'').replace(/^\d+\s*[._-]\s*/,'').replace(/\.mp3$/i,'').replace(/[_-]+/g,' ').trim()||'Bài hát';
 }
 function renderMusicTracks(){
   musicEls.list.querySelectorAll('.music-track').forEach(el=>el.remove());
@@ -693,9 +695,9 @@ function renderMusicTracks(){
   musicEls.empty.hidden=true;
   musicState.tracks.forEach((track,index)=>{
     const button=document.createElement('button');button.type='button';button.className='music-track';button.dataset.index=String(index);
-    const number=document.createElement('span');number.className='music-track-number';number.textContent=String(track.number||index+1).padStart(2,'0');
-    const title=document.createElement('span');title.className='music-track-name';title.textContent=trackTitle(track);
-    button.append(number,title);musicEls.list.appendChild(button);
+    const label=document.createElement('span');label.className='music-track-name';
+    label.textContent='[ '+musicTrackNumber(track,index)+' ] '+trackTitle(track)+' | Tác giả: '+trackArtist(track);
+    button.append(label);musicEls.list.appendChild(button);
   });
   syncMusicUI();
 }
@@ -712,20 +714,28 @@ async function playMusicIndex(index,loopOne){
   const track=musicState.tracks[index];if(!track)return;
   musicState.current=index;musicState.singleLoop=!!loopOne;
   musicAudio.loop=musicState.singleLoop;
-  musicEls.now.textContent=String(track.number||index+1).padStart(2,'0')+'. '+trackTitle(track);
+  musicEls.now.textContent=musicTrackNumber(track,index)+'. '+trackTitle(track)+' · '+trackArtist(track);
   setMusicStatus('Đang tải bài hát…');
   try{
     musicAudio.src=musicUrl(track);musicAudio.load();
     await musicAudio.play();
+    musicState.needsUserGesture=false;
   }catch(err){
     musicState.playing=false;
-    setMusicStatus('Chưa phát được. Hãy chạm nút Phát để thử lại.');
+    if(err&&err.name==='NotAllowedError'){
+      musicState.needsUserGesture=true;
+      setMusicStatus('Trình duyệt đang chặn tự phát. Chạm một lần vào thiệp để bật nhạc.');
+    }else{
+      setMusicStatus('Không phát được file nhạc. Hãy kiểm tra file MP3 và manifest.');
+    }
     syncMusicUI();
+    return;
   }
   syncMusicUI();
 }
 function playSelectedTrack(index){
-  musicState.autoplay=false;musicState.singleLoop=true;musicState.queue=[];musicState.position=0;
+  musicState.autoplay=false;musicState.pendingAutoplay=false;musicState.autoplayStarted=false;
+  musicState.singleLoop=true;musicState.queue=[];musicState.position=0;
   setMusicSwitch(musicEls.autoplay,false);
   playMusicIndex(index,true);
 }
@@ -735,13 +745,31 @@ function makeMusicCycle(){
   musicState.position=0;
 }
 function startMusicPlaylist(){
-  if(!musicState.tracks.length){setMusicStatus('Thư mục musics chưa có bài hát MP3.');return}
-  musicState.autoplay=true;musicState.singleLoop=false;makeMusicCycle();
-  setMusicSwitch(musicEls.autoplay,true);
+  if(!musicState.tracks.length){musicState.pendingAutoplay=true;setMusicStatus('Đang chờ danh sách nhạc…');return}
+  musicState.pendingAutoplay=false;musicState.autoplay=true;musicState.autoplayStarted=true;musicState.singleLoop=false;
+  makeMusicCycle();setMusicSwitch(musicEls.autoplay,true);
   playMusicIndex(musicState.queue[0],false);
 }
+function requestDefaultMusicAutoplay(){
+  musicState.invitationOpened=true;
+  if(!musicState.autoplay||musicState.autoplayStarted)return;
+  musicState.pendingAutoplay=true;
+  if(musicState.tracks.length)startMusicPlaylist();
+  else setMusicStatus('Đang chuẩn bị danh sách nhạc…');
+}
+async function resumeMusicAfterGesture(){
+  if(!musicState.needsUserGesture||!musicState.autoplay)return;
+  musicState.needsUserGesture=false;
+  try{
+    if(musicAudio.src){await musicAudio.play();setMusicStatus('Đang phát');}
+    else if(musicState.tracks.length&&musicState.pendingAutoplay)startMusicPlaylist();
+  }catch(err){
+    musicState.needsUserGesture=true;
+    setMusicStatus('Trình duyệt vẫn chưa cho phép phát nhạc. Hãy chạm nút Phát.');
+  }
+}
 function stopMusicPlaylist(){
-  musicState.autoplay=false;musicState.singleLoop=false;musicAudio.pause();
+  musicState.autoplay=false;musicState.autoplayStarted=false;musicState.pendingAutoplay=false;musicState.singleLoop=false;musicAudio.pause();
   setMusicSwitch(musicEls.autoplay,false);setMusicStatus('Đã phát hết danh sách.');syncMusicUI();
 }
 function nextMusicInPlaylist(){
@@ -752,7 +780,7 @@ function nextMusicInPlaylist(){
 function toggleMusicAutoplay(){
   if(!musicState.tracks.length){setMusicStatus('Hãy thêm MP3 vào thư mục musics trước.');return}
   if(!musicState.autoplay){startMusicPlaylist();return}
-  musicState.autoplay=false;musicState.singleLoop=true;musicAudio.loop=true;
+  musicState.autoplay=false;musicState.autoplayStarted=false;musicState.pendingAutoplay=false;musicState.singleLoop=true;musicAudio.loop=true;
   setMusicSwitch(musicEls.autoplay,false);setMusicStatus('Đang lặp lại bài hiện tại.');syncMusicUI();
 }
 function toggleMusicShuffle(){
@@ -760,7 +788,7 @@ function toggleMusicShuffle(){
   if(musicState.autoplay&&musicState.queue.length){
     const played=musicState.queue.slice(0,musicState.position+1);
     const remaining=musicState.queue.slice(musicState.position+1);
-    const next=musicState.shuffle?shuffleArray(remaining):remaining.sort((a,b)=>(musicState.tracks[a].number||a+1)-(musicState.tracks[b].number||b+1));
+    const next=musicState.shuffle?shuffleArray(remaining):remaining.sort((a,b)=>musicTrackNumber(musicState.tracks[a],a)-musicTrackNumber(musicState.tracks[b],b));
     musicState.queue=[...played,...next];
   }
   setMusicStatus(musicState.shuffle?'Xáo trộn đã bật. Mỗi bài chỉ phát một lần trong mỗi vòng.':'Đã tắt xáo trộn.');
@@ -769,21 +797,31 @@ function toggleMusicRepeat(){
   musicState.repeat=!musicState.repeat;setMusicSwitch(musicEls.repeat,musicState.repeat);
   setMusicStatus(musicState.repeat?'Lặp lại danh sách đã bật.':'Danh sách sẽ dừng sau bài cuối.');
 }
+function parseMusicFilename(file){
+  const modern=String(file).match(/^(\d+)\.(.+)\s+-\s+(.+)\.mp3$/i);
+  if(modern)return {number:Number(modern[1]),title:modern[2].trim(),artist:modern[3].trim()};
+  // Tương thích các file cũ dạng "1.tên bài.mp3"; tác giả sẽ hiện là Chưa cập nhật.
+  const legacy=String(file).match(/^(\d+)\.(.+)\.mp3$/i);
+  if(legacy)return {number:Number(legacy[1]),title:legacy[2].trim(),artist:''};
+  return null;
+}
 async function loadMusicManifest(){
   try{
     const response=await fetch('musics/manifest.json',{cache:'no-store'});
     if(!response.ok)throw new Error('manifest missing');
     const data=await response.json();
     const raw=Array.isArray(data)?data:(Array.isArray(data.tracks)?data.tracks:[]);
-    musicState.tracks=raw.map(item=>typeof item==='string'?{file:item}:{...item}).filter(item=>{
+    musicState.tracks=raw.map(item=>typeof item==='string'?{file:item}:{...item}).map(item=>{
       const file=String(item.file||'');
-      return /^\d+\s*[._-]\s*[^/\\]+\.mp3$/i.test(file)&&!file.includes('..')&&!file.includes('/')&&!file.includes('\\');
-    }).map(item=>{
-      const file=String(item.file);const match=file.match(/^(\d+)\s*[._-]\s*(.+)\.mp3$/i);
-      return {file,number:match?Number(match[1]):Number(item.number)||0,title:item.title|| (match?match[2].replace(/[_-]+/g,' ').trim():'')};
-    }).sort((a,b)=>a.number-b.number||a.file.localeCompare(b.file,'vi'));
+      if(!file||file.includes('..')||file.includes('/')||file.includes('\\'))return null;
+      const parsed=parseMusicFilename(file);if(!parsed)return null;
+      return {file,number:Number(item.number)||parsed.number,title:String(item.title||parsed.title).trim(),artist:String(item.artist||parsed.artist||'').trim()};
+    }).filter(Boolean).sort((a,b)=>a.number-b.number||a.file.localeCompare(b.file,'vi'));
     renderMusicTracks();
-    if(musicState.tracks.length){setMusicStatus('Có '+musicState.tracks.length+' bài hát sẵn sàng.');}
+    if(musicState.tracks.length){
+      setMusicStatus('Có '+musicState.tracks.length+' bài hát sẵn sàng.');
+      if(musicState.invitationOpened&&musicState.autoplay&&musicState.pendingAutoplay)startMusicPlaylist();
+    }else setMusicStatus('Chưa có file MP3 đúng định dạng trong thư mục musics.');
   }catch(err){
     musicState.tracks=[];renderMusicTracks();setMusicStatus('Chưa tìm thấy musics/manifest.json.');
   }
@@ -798,13 +836,15 @@ musicEls.play.addEventListener('click',async()=>{
   if(!musicState.tracks.length)return;
   if(!musicAudio.paused){musicAudio.pause();return}
   if(!musicAudio.src){if(musicState.autoplay)startMusicPlaylist();else playSelectedTrack(Math.max(0,musicState.current));return}
-  try{await musicAudio.play();setMusicStatus('Đang phát.')}catch(err){setMusicStatus('Trình duyệt chưa cho phép phát. Hãy chạm Phát lần nữa.')}
+  try{await musicAudio.play();musicState.needsUserGesture=false;setMusicStatus('Đang phát.')}catch(err){setMusicStatus('Trình duyệt chưa cho phép phát. Hãy thử chạm Phát lần nữa.')}
 });
-musicAudio.addEventListener('play',()=>{musicState.playing=true;setMusicStatus('Đang phát');syncMusicUI()});
+musicAudio.addEventListener('play',()=>{musicState.playing=true;musicState.needsUserGesture=false;setMusicStatus('Đang phát');syncMusicUI()});
 musicAudio.addEventListener('pause',()=>{musicState.playing=false;if(musicState.current>=0&&musicAudio.currentTime>0)setMusicStatus('Đã tạm dừng');syncMusicUI()});
 musicAudio.addEventListener('waiting',()=>setMusicStatus('Đang tải dữ liệu âm thanh…'));
 musicAudio.addEventListener('error',()=>{musicState.playing=false;setMusicStatus('Không tải được file. Kiểm tra tên file trong manifest.');syncMusicUI()});
 musicAudio.addEventListener('ended',()=>{if(musicState.autoplay&&!musicState.singleLoop)nextMusicInPlaylist()});
+// Nếu trình duyệt chặn autoplay ở thao tác mở phong thư, lần chạm kế tiếp trên thiệp sẽ thử phát lại.
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#musicDock'))resumeMusicAfterGesture()});
 loadMusicManifest();
 
 /* Hiệu ứng hiện dần */
