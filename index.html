@@ -86,19 +86,33 @@ p{margin:.35em 0}
 .venue-switch-option:active{transform:scale(.97)}
 .venue-switch-option:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .venue-swipe-hint{margin:7px 0 0;font-size:.66rem;letter-spacing:.04em;opacity:.58}
-.venue-event-card{max-width:560px;margin:0 auto;padding:20px 16px 17px;border:1px solid var(--gold);border-radius:22px;background:var(--bg);box-shadow:0 9px 24px rgba(55,28,20,.08);animation:venue-card-in .34s ease both}
-@keyframes venue-card-in{from{opacity:.55;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
-.venue-event-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--gold);font-size:.66rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
-.venue-event-kicker:before,.venue-event-kicker:after{content:"✦";font-size:.62rem;opacity:.8}
-.venue-event-title{margin:0 0 14px;font-size:1.12rem;letter-spacing:.12em}
+.venue-events{display:grid;gap:0;max-width:590px;margin:0 auto}
+.venue-combined-card{position:relative;max-width:560px;width:100%;margin:0 auto;padding:21px 17px 18px;border:1px solid var(--gold);border-top:3px solid var(--red);border-radius:22px;background:var(--bg);box-shadow:0 9px 24px rgba(55,28,20,.08);animation:venue-card-in .38s ease both}
+@keyframes venue-card-in{from{opacity:.55;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.venue-agenda-event{padding:0}
+.venue-card-heading{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 12px}
+.venue-number{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-family:'Playfair Display',serif;font-size:.83rem}
+.venue-card-heading-copy{text-align:left;min-width:0}
+.venue-event-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:2px;color:var(--gold);font-size:.68rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.venue-event-kicker:before,.venue-event-kicker:after{content:"✦";font-size:.6rem;opacity:.8}
+.venue-event-subtitle{margin:2px 0 0;color:var(--red2);font-family:'Cormorant Garamond',serif;font-size:1.08rem;font-style:italic;line-height:1.3}
+.venue-date-connector{display:flex;align-items:center;justify-content:center;gap:12px;margin:15px auto;padding:11px 8px;border-top:1px dashed color-mix(in srgb,var(--gold) 38%,transparent);border-bottom:1px dashed color-mix(in srgb,var(--gold) 38%,transparent);color:var(--gold);font-size:.68rem;letter-spacing:.12em}
+.venue-date-connector .connector-line{width:34px;height:1px;background:var(--gold);opacity:.65}
+.venue-date-connector .connector-arrow{font-size:1rem;line-height:1}
 .venue-details{display:grid;gap:0;text-align:left;border-top:1px solid color-mix(in srgb,var(--gold) 42%,transparent)}
-.venue-detail-row{display:grid;grid-template-columns:minmax(112px,.7fr) minmax(0,1.6fr);gap:12px;padding:10px 4px;border-bottom:1px dashed color-mix(in srgb,var(--gold) 35%,transparent);align-items:start}
+.venue-detail-row{display:grid;grid-template-columns:minmax(112px,.7fr) minmax(0,1.6fr);gap:12px;padding:9px 4px;border-bottom:1px dashed color-mix(in srgb,var(--gold) 35%,transparent);align-items:start}
 .venue-detail-label{font-size:.72rem;opacity:.7}
 .venue-detail-row strong{font-size:.82rem;font-weight:500;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
 .venue-detail-row.address-row strong{color:var(--red2)}
-.venue-event-card .map{margin-top:16px}
-@media(max-width:420px){.venue-event-card{padding:17px 11px}.venue-detail-row{grid-template-columns:1fr;gap:2px;padding:9px 3px}.venue-detail-row strong{font-size:.8rem}.venue-event-title{font-size:1rem}}
-@media(prefers-reduced-motion:reduce){.venue-switch-indicator,.venue-switch-option{transition:none}.venue-event-card{animation:none}}
+.venue-shared-location{margin-top:19px;padding-top:15px;border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent)}
+.venue-shared-heading{text-align:center;margin:0 0 7px;color:var(--gold);font-size:.68rem;font-weight:600;letter-spacing:.19em}
+.venue-shared-heading span{font-size:1rem;margin-right:5px}
+.venue-shared-location .address-row{border-top:1px solid color-mix(in srgb,var(--gold) 42%,transparent)}
+.venue-combined-card .map{margin-top:14px}
+.venue-combined-card .map iframe{height:230px}
+.venue-combined-card .btns{margin-top:12px}
+@media(max-width:420px){.venue-combined-card{padding:17px 11px}.venue-card-heading{justify-content:flex-start;gap:10px}.venue-detail-row{grid-template-columns:1fr;gap:2px;padding:8px 3px}.venue-detail-row strong{font-size:.8rem}.venue-date-connector{margin:12px auto;padding:9px 3px;gap:8px}.venue-date-connector .connector-line{width:22px}}
+@media(prefers-reduced-motion:reduce){.venue-switch-indicator,.venue-switch-option{transition:none}.venue-combined-card{animation:none}}
 .sched{list-style:none;margin:14px 0 0;padding:0;text-align:left}
 .sched li{display:flex;gap:14px;padding:11px 0;border-bottom:1px dashed var(--gold);align-items:baseline}
 .sched i{flex:0 0 24px;font-style:normal;font-family:'Playfair Display',serif;color:var(--gold)}
@@ -371,28 +385,58 @@ footer{padding:24px;text-align:center}
 
 <section id="venue" class="rv">
   <h2>Địa điểm tổ chức</h2>
-  <p class="venue-intro">Chọn địa điểm để xem thời gian, địa chỉ và bản đồ tương ứng.</p>
+  <p class="venue-intro">Chọn Nhà trai hoặc Nhà gái để xem lịch của cả hai buổi và địa điểm tương ứng.</p>
   <div class="venue-switch-wrap">
-    <div class="venue-switch" id="venueSwitch" role="group" aria-label="Chọn địa điểm nhà trai hoặc nhà gái">
+    <div class="venue-switch" id="venueSwitch" role="group" aria-label="Chọn địa điểm Nhà trai hoặc Nhà gái">
       <span class="venue-switch-indicator" id="venueSwitchIndicator" aria-hidden="true"></span>
       <button class="venue-switch-option is-active" type="button" data-venue="groom" aria-pressed="true">Nhà trai</button>
       <button class="venue-switch-option" type="button" data-venue="bride" aria-pressed="false">Nhà gái</button>
     </div>
     <p class="venue-swipe-hint">Vuốt sang trái hoặc phải để chuyển địa điểm</p>
   </div>
-  <div class="venue-event-card" id="venueEventCard" aria-live="polite" aria-atomic="true">
-    <span class="venue-event-kicker" id="vEvent">TIỆC CƯỚI</span>
-    <h3 class="venue-event-title" id="vName">Nhà trai</h3>
-    <div class="venue-details">
-      <div class="venue-detail-row"><span class="venue-detail-label">Thời gian</span><strong id="vTime">Vào lúc 10 giờ 00 phút</strong></div>
-      <div class="venue-detail-row"><span class="venue-detail-label">Ngày dương lịch</span><strong id="vDate">Chủ nhật | ngày 27 tháng 12 năm 2026</strong></div>
-      <div class="venue-detail-row"><span class="venue-detail-label">Ngày âm lịch</span><strong id="vLunar">Tức ngày 19 tháng 11 năm Bính Ngọ</strong></div>
-      <div class="venue-detail-row address-row"><span class="venue-detail-label">Địa chỉ</span><strong id="vAddr">Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ</strong></div>
-    </div>
-    <div class="map" id="venueMap">
-      <svg viewBox="0 0 400 170" fill="none" stroke="currentColor" style="color:var(--gold)"><rect width="400" height="170" fill="var(--paper)" stroke="none"/><path d="M0 120C80 90 140 140 220 100S340 60 400 80M60 0v170M170 0l50 170M300 0l-40 170M0 40h400" stroke-width="1.5" opacity=".6"/><path d="M200 112c-14-22-26-34-26-48a26 26 0 0152 0c0 14-12 26-26 48z" fill="var(--red)" stroke="var(--gold)" stroke-width="2"/><circle cx="200" cy="64" r="9" fill="var(--paper)" stroke="none"/></svg>
-    </div>
-    <div class="btns"><a class="btn fill" id="dirBtn" href="#" target="_blank" rel="noopener">Chỉ đường trên Google Maps</a></div>
+  <div class="venue-events" id="venueEvents" aria-live="polite" aria-atomic="true">
+    <article class="venue-event-card venue-combined-card" id="venueCombinedCard">
+      <section class="venue-agenda-event meal-event" aria-labelledby="mealEvent">
+        <div class="venue-card-heading">
+          <span class="venue-number" aria-hidden="true">01</span>
+          <div class="venue-card-heading-copy">
+            <span class="venue-event-kicker" id="mealEvent">BỮA CƠM THÂN MẬT</span>
+            <p class="venue-event-subtitle" id="mealSubtitle">Chung vui mừng lễ cưới</p>
+          </div>
+        </div>
+        <div class="venue-details">
+          <div class="venue-detail-row"><span class="venue-detail-label">Thời gian</span><strong id="mealTime">Vào lúc 17 giờ 00 phút</strong></div>
+          <div class="venue-detail-row"><span class="venue-detail-label">Ngày dương lịch</span><strong id="mealDate">Thứ Bảy | ngày 26 tháng 12 năm 2026</strong></div>
+          <div class="venue-detail-row"><span class="venue-detail-label">Ngày âm lịch</span><strong id="mealLunar">Tức ngày 18 tháng 11 năm Bính Ngọ</strong></div>
+        </div>
+      </section>
+
+      <div class="venue-date-connector" aria-label="Hai buổi diễn ra liên tiếp trong hai ngày">
+        <span>26.12.2026</span><span class="connector-line"></span><span class="connector-arrow" aria-hidden="true">→</span><span class="connector-line"></span><span>27.12.2026</span>
+      </div>
+
+      <section class="venue-agenda-event main-event" aria-labelledby="vEvent">
+        <div class="venue-card-heading">
+          <span class="venue-number" aria-hidden="true">02</span>
+          <div class="venue-card-heading-copy">
+            <span class="venue-event-kicker" id="vEvent">TIỆC CƯỚI</span>
+            <p class="venue-event-subtitle" id="vSubtitle">Ngày vui trọng đại</p>
+          </div>
+        </div>
+        <div class="venue-details">
+          <div class="venue-detail-row"><span class="venue-detail-label">Thời gian</span><strong id="vTime">Vào lúc 10 giờ 00 phút</strong></div>
+          <div class="venue-detail-row"><span class="venue-detail-label">Ngày dương lịch</span><strong id="vDate">Chủ nhật | ngày 27 tháng 12 năm 2026</strong></div>
+          <div class="venue-detail-row"><span class="venue-detail-label">Ngày âm lịch</span><strong id="vLunar">Tức ngày 19 tháng 11 năm Bính Ngọ</strong></div>
+        </div>
+      </section>
+
+      <div class="venue-shared-location">
+        <div class="venue-shared-heading"><span aria-hidden="true">⌖</span> ĐỊA ĐIỂM TỔ CHỨC</div>
+        <div class="venue-detail-row address-row"><span class="venue-detail-label">Địa chỉ</span><strong id="venueAddress">Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ</strong></div>
+        <div class="map" id="venueMap"></div>
+        <div class="btns"><a class="btn fill" id="dirBtn" href="#" target="_blank" rel="noopener">Chỉ đường trên Google Maps</a></div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -645,36 +689,40 @@ function updateCountdownDisplay(){
 if(ok){updateCountdownDisplay();setInterval(updateCountdownDisplay,1000)}
 else{cdv('xx','xx','xx','xx')}
 
-/* Địa điểm: chuyển đổi giữa tiệc cưới nhà trai và lễ vu quy nhà gái */
+/* Địa điểm: một thẻ duy nhất cho hai sự kiện, dùng chung địa chỉ và bản đồ của từng bên. */
 const defaultVenueDate='Chủ nhật | ngày 27 tháng 12 năm 2026';
 const defaultVenueLunar='Tức ngày 19 tháng 11 năm Bính Ngọ';
+const mealDate='Thứ Bảy | ngày 26 tháng 12 năm 2026';
+const mealLunar='Tức ngày 18 tháng 11 năm Bính Ngọ';
 const configuredVenues=c.venueLocations||{};
+const defaultGroom={
+  event:'Tiệc cưới',time:'Vào lúc 10 giờ 00 phút',date:defaultVenueDate,lunar:c.lunar||defaultVenueLunar,
+  address:c.address||'Thôn Hang Đùng, Xã Minh Hòa, Tỉnh Phú Thọ',
+  mapQuery:c.mapQuery||'21.260889,105.083194',mapEmbed:c.mapEmbed||'',mapUrl:c.mapUrl||''
+};
+const defaultBride={
+  event:'Lễ Vu quy',time:'Vào lúc 07 giờ 00 phút',date:defaultVenueDate,lunar:defaultVenueLunar,
+  address:'Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội',
+  mapQuery:'20.85119785523258,105.84644359658338',mapEmbed:'',mapUrl:'https://www.google.com/maps/dir/?api=1&destination=20.85119785523258%2C105.84644359658338'
+};
 const venueLocations={
-  groom:{event:'Tiệc cưới',side:'Nhà trai',time:'Vào lúc 10 giờ 00 phút',date:defaultVenueDate,lunar:c.lunar||defaultVenueLunar,venue:c.venue||'Nhà trai',address:c.address||'',mapQuery:c.mapQuery||c.address||c.venue||'',...(configuredVenues.groom||{}),mapEmbed:(configuredVenues.groom&&configuredVenues.groom.mapEmbed)||c.mapEmbed||'',mapUrl:(configuredVenues.groom&&configuredVenues.groom.mapUrl)||c.mapUrl||''},
-  bride:{event:'Lễ vu quy',side:'Nhà gái',time:'Vào lúc 07 giờ 00 phút',date:defaultVenueDate,lunar:defaultVenueLunar,venue:'Nhà gái',address:'Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội',mapQuery:'Thôn Phúc Lộc, Xã Thượng Phúc, Thành phố Hà Nội',mapEmbed:'',mapUrl:'',...(configuredVenues.bride||{})}
+  groom:{...defaultGroom,...(configuredVenues.groom||{}),meal:{
+    event:'Bữa cơm thân mật',subtitle:'Chung vui mừng lễ cưới',time:'Vào lúc 17 giờ 00 phút',date:mealDate,lunar:mealLunar,
+    ...((configuredVenues.groom&&configuredVenues.groom.meal)||{})
+  }},
+  bride:{...defaultBride,...(configuredVenues.bride||{}),meal:{
+    event:'Bữa cơm thân mật',subtitle:'Chung vui mừng lễ Vu quy',time:'Vào lúc 17 giờ 00 phút',date:mealDate,lunar:mealLunar,
+    ...((configuredVenues.bride&&configuredVenues.bride.meal)||{})
+  }}
 };
 let activeVenue='groom';
-function renderVenue(key){
-  const venue=venueLocations[key]||venueLocations.groom;
-  activeVenue=key==='bride'?'bride':'groom';
-  $('venueSwitch').dataset.selected=activeVenue;
-  $('venueSwitch').querySelectorAll('[data-venue]').forEach(button=>{
-    const selected=button.dataset.venue===activeVenue;
-    button.setAttribute('aria-pressed',String(selected));
-    button.classList.toggle('is-active',selected);
-  });
-  $('vEvent').textContent=venue.event||'Địa điểm';
-  $('vName').textContent=venue.side||venue.venue||'';
-  $('vTime').textContent=venue.time||'';
-  $('vDate').textContent=venue.date||defaultVenueDate;
-  $('vLunar').textContent=venue.lunar||defaultVenueLunar;
-  $('vAddr').textContent=venue.address||'Địa chỉ sẽ được cập nhật';
-  const destination=String(venue.mapQuery||venue.address||venue.venue||'').trim();
+function renderVenueMap(venue){
   const map=$('venueMap');
   map.innerHTML='';
+  const destination=String(venue.mapQuery||venue.address||'').trim();
   if(c.embedMap!==false&&(venue.mapEmbed||destination)){
     const frame=document.createElement('iframe');
-    frame.title='Google Maps - '+(venue.event||venue.side||'Địa điểm');
+    frame.title='Google Maps - Địa điểm tổ chức';
     frame.loading='lazy';
     frame.referrerPolicy='no-referrer-when-downgrade';
     frame.allowFullscreen=true;
@@ -688,10 +736,42 @@ function renderVenue(key){
   const directions=venue.mapUrl||('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination));
   $('dirBtn').href=directions;
   $('dirBtn').classList.toggle('off',!destination);
-  $('venueEventCard').dataset.event=activeVenue;
-  $('venueEventCard').style.animation='none';
-  void $('venueEventCard').offsetWidth;
-  $('venueEventCard').style.animation='';
+}
+function animateVenueCard(){
+  const card=$('venueCombinedCard');
+  card.dataset.side=activeVenue;
+  card.style.animation='none';
+  void card.offsetWidth;
+  card.style.animation='';
+}
+function renderVenue(key){
+  activeVenue=key==='bride'?'bride':'groom';
+  const venue=venueLocations[activeVenue],meal=venue.meal;
+  $('venueSwitch').dataset.selected=activeVenue;
+  $('venueSwitch').querySelectorAll('[data-venue]').forEach(button=>{
+    const selected=button.dataset.venue===activeVenue;
+    button.setAttribute('aria-pressed',String(selected));
+    button.classList.toggle('is-active',selected);
+  });
+
+  // Sự kiện 01: bữa cơm thân mật ngày 26/12.
+  $('mealEvent').textContent='BỮA CƠM THÂN MẬT';
+  $('mealSubtitle').textContent=meal.subtitle||'Chung vui mừng ngày lễ';
+  $('mealTime').textContent=meal.time||'Vào lúc 17 giờ 00 phút';
+  $('mealDate').textContent=meal.date||mealDate;
+  $('mealLunar').textContent=meal.lunar||mealLunar;
+
+  // Sự kiện 02: tiệc cưới hoặc lễ Vu quy ngày 27/12.
+  $('vEvent').textContent=venue.event||'Sự kiện chính';
+  $('vSubtitle').textContent=activeVenue==='groom'?'Ngày vui trọng đại':'Mừng ngày Vu quy';
+  $('vTime').textContent=venue.time||'';
+  $('vDate').textContent=venue.date||defaultVenueDate;
+  $('vLunar').textContent=venue.lunar||defaultVenueLunar;
+
+  // Địa chỉ và bản đồ dùng chung một lần cho cả hai sự kiện của bên đang chọn.
+  $('venueAddress').textContent=venue.address||'Địa chỉ sẽ được cập nhật';
+  renderVenueMap(venue);
+  animateVenueCard();
 }
 $('venueSwitch').addEventListener('click',event=>{
   const button=event.target.closest('[data-venue]');
@@ -779,7 +859,12 @@ $('moreBtn').hidden=!c.albumUrl; if(c.albumUrl) $('moreBtn').href=c.albumUrl;
   env.addEventListener('pointermove',e=>{ if(y0===null||opened) return; const dy=y0-e.clientY;
     if(dy>0){ev.style.transform='translateY('+(-Math.min(dy,60)/3)+'px)';fl.style.transform='rotateX('+Math.min(dy,100)*.5+'deg)'}
     if(dy>70) open(); });
-  env.addEventListener('pointerup',reset); env.addEventListener('pointercancel',reset);
+  env.addEventListener('pointerup',e=>{
+    const wasTap=y0!==null&&Math.abs(e.clientY-y0)<12;
+    reset();
+    // Chạm trực tiếp vào phong thư cũng mở thiệp; kéo lên vẫn giữ nguyên thao tác cũ.
+    if(wasTap&&!opened)open();
+  }); env.addEventListener('pointercancel',reset);
   env.addEventListener('wheel',e=>{if(e.deltaY>10) open()},{passive:true});
   $('eBtn').addEventListener('click',open);
   addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','Enter',' '].includes(e.key)) open()});
