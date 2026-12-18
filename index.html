@@ -324,6 +324,10 @@ footer{padding:24px;text-align:center}
 .main-event .venue-event-subtitle{font-size:1.16rem;font-weight:600}
 .main-event .venue-detail-label{font-size:.77rem;font-weight:600;line-height:1.65;color:var(--gold);opacity:.88}
 .main-event .venue-detail-row strong{font-size:.88rem;font-weight:550;line-height:1.65;color:var(--ink)}
+.md.meal-mark{color:var(--ink);font-weight:700}
+.md.meal-mark::before{content:"";position:absolute;width:72%;height:72%;border:1.5px solid var(--gold);background:color-mix(in srgb,var(--gold) 18%,transparent);transform:rotate(45deg) scale(.85);border-radius:3px}
+.md.meal-mark .md-number{position:relative}
+.meal-legend{font-size:.75rem;color:var(--gold);margin:8px 0}
 </style>
 </head>
 <body>
@@ -386,6 +390,7 @@ footer{padding:24px;text-align:center}
     <div class="cd" id="cd"></div>
     <p class="big" id="monthLine"></p>
     <div class="mcal" id="mcal"></div>
+  <p class="meal-legend">◇ Bữa cơm thân mật · 26/12</p>
     <div class="btns">
       <div class="calw"><button class="btn" id="calBtn" type="button" aria-expanded="false">Thêm vào lịch</button>
         <div class="calm" id="calMenu" hidden><a id="calIcs" href="lich-cuoi.ics">Lịch iPhone / Android / Samsung</a><a id="calOut" href="#" target="_blank" rel="noopener">Outlook</a><a id="calGg" href="#" target="_blank" rel="noopener">Google Calendar</a></div></div>
@@ -625,7 +630,10 @@ function monthCal(y,m,todayParts,weddingParts){
     const parts={year:y,month:m,day:k},stamp=calendarDateStamp(parts),sun=(off+k-1)%7===6;
     const classes=['md'];if(sun)classes.push('sun');
     let content='<span class="md-number">'+k+'</span>',label='Ngày '+k;
-    if(stamp<todayStamp){
+    if(y===2026&&m===12&&k===26){
+      classes.push('meal-mark');label+=' · Bữa cơm thân mật';
+      if(stamp===todayStamp)label+=' hôm nay';
+    }else if(stamp<todayStamp){
       classes.push('past');label+=' đã qua';
       content+='<span class="md-cross" aria-hidden="true">×</span>';
     }else if(stamp===todayStamp){
@@ -815,18 +823,14 @@ renderVenue('groom');
 
 /* Lịch trình: hiển thị dữ liệu có sẵn trước, cập nhật từ API khi API trả lời */
 const renderSchedule=()=>{
-  const list=Array.isArray(c.schedule)?c.schedule:[];
-  $('sched').innerHTML=!list.length
-    ?'<li><span class="tbd">Lịch trình sẽ được cập nhật</span></li>'
-    :list.map((item,i)=>`<li><i>${i+1}.</i><span class="t">${esc(item[0])}</span><span>${esc(item[1])}</span></li>`).join('');
+  const list=[
+    ['26.12.2026 - 17:00','Bữa cơm thân mật gia đình 2 bên'],
+    ['27.12.2026 - 07:00','Nhà trai đến, lễ Vu quy bắt đầu'],
+    ['27.12.2026 - 10:00','Trở về nhà trai, lễ thành hôn bắt đầu']
+  ];
+  $('sched').innerHTML=list.map((item,i)=>`<li><i>${i+1}.</i><span class="t">${esc(item[0])}</span><span>${esc(item[1])}</span></li>`).join('');
 };
 renderSchedule();
-schedulePromise.then(remoteSchedule=>{
-  if(Array.isArray(remoteSchedule)){
-    c.schedule=remoteSchedule;
-    renderSchedule();
-  }
-});
 
 /* Ảnh - tự động phân loại dọc/ngang */
 const n=Math.min(c.photos.length||3,3);
